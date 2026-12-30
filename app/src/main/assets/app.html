@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VOICEBRIDGE</title>
+<style>
+  :root{
+    --bg:#060A13;
+    --surface:#0D1526;
+    --surface-2:#121E34;
+    --line:rgba(148,163,184,.16);
+    --line-hi:rgba(148,163,184,.30);
+    --ink:#F8FAFC;
+    --muted:#94A3B8;
+    --accent:#14B8A6;
+    --sky:#38BDF8;
+    --gold:#F59E0B;
+    --mood:#14B8A6;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    min-height:100vh;
+    color:var(--ink);
+    font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:
+      radial-gradient(420px 260px at 8% -4%, rgba(14,165,233,.20) 0%, transparent 72%),
+      radial-gradient(360px 250px at 96% 4%, rgba(20,184,166,.16) 0%, transparent 70%),
+      radial-gradient(380px 260px at 50% 98%, rgba(245,158,11,.08) 0%, transparent 70%),
+      var(--bg);
+    padding:10px 14px 28px;
+    max-width:560px;
+    margin-inline:auto;
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;touch-action:manipulation}
+  img{display:block;user-select:none;-webkit-user-drag:none}
+  svg{display:block}
+  ::-webkit-scrollbar{width:0;height:0}
+
+  /* ===== Top Velvet Bar ===== */
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;gap:6px;
+    padding:4px 0 12px;
+  }
+  .brand{display:flex;align-items:center;gap:9px;min-width:0}
+  .brand .mark{
+    width:36px;height:36px;border-radius:12px;flex:0 0 auto;
+    background:linear-gradient(135deg,#14B8A6 0%,#0EA5E9 55%,#2563EB 100%);
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 6px 18px rgba(14,165,233,.36), inset 0 1px 1px rgba(255,255,255,.55);
+  }
+  .brand h1{
+    margin:0;font-size:.96rem;letter-spacing:.14em;font-weight:900;
+    background:linear-gradient(95deg,#FFFFFF 22%,#BAE6FD 72%,#99F6E4 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    white-space:nowrap;
+  }
+  .topActions{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+  .iconBtn{
+    width:35px;height:35px;border-radius:12px;
+    background:var(--surface);border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;color:#CBD5E1;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.10), 0 4px 12px rgba(0,0,0,.32);
+    transition:transform .12s,background .18s,border-color .18s;
+  }
+  .iconBtn:active{transform:scale(.90)}
+  .iconBtn.boostOn{
+    background:linear-gradient(135deg,rgba(20,184,166,.22),rgba(14,165,233,.28));
+    border-color:rgba(56,189,248,.62);color:#7DD3FC;
+    box-shadow:0 0 14px rgba(14,165,233,.26), inset 0 1px 0 rgba(255,255,255,.24);
+  }
+  .syncDotBtn{
+    height:35px;padding:0 10px;border-radius:999px;
+    background:var(--surface);border:1px solid var(--line);
+    display:flex;align-items:center;gap:6px;font-size:.73rem;font-weight:800;color:#CBD5E1;
+    white-space:nowrap;transition:transform .12s, border-color .2s;
+  }
+  .syncDotBtn:active{transform:scale(.93)}
+  .syncDotBtn .dot{width:7px;height:7px;border-radius:50%;background:#F59E0B;box-shadow:0 0 8px #F59E0B}
+  .syncDotBtn.online{border-color:rgba(16,185,129,.52);background:rgba(16,185,129,.14);color:#A7F3D0}
+  .syncDotBtn.online .dot{background:#10B981;box-shadow:0 0 9px #10B981}
+
+  /* ===== Expandable Search ===== */
+  #searchWrap{display:none;margin-bottom:10px}
+  #searchWrap.open{display:block;animation:fadeUp .16s ease}
+  #searchBox{
+    width:100%;padding:13px 16px;border-radius:16px;
+    background:var(--surface-2);border:1px solid rgba(56,189,248,.48);
+    color:#fff;font-family:inherit;font-size:1rem;font-weight:600;
+    outline:none;box-shadow:0 10px 24px rgba(0,0,0,.42);
+  }
+  #searchBox::placeholder{color:#64748B}
+
+  /* ===== Refined Living Voice Stage ===== */
+  #voiceStageWrap{
+    position:sticky;top:8px;z-index:30;
+    padding:1.4px;border-radius:26px;
+    background:linear-gradient(130deg,rgba(20,184,166,.82) 0%,rgba(56,189,248,.68) 54%,rgba(245,158,11,.55) 100%);
+    box-shadow:
+      0 18px 40px rgba(0,0,0,.58),
+      0 0 26px rgba(14,165,233,.16);
+  }
+  #voiceStage{
+    position:relative;overflow:hidden;
+    border-radius:24.6px;padding:13px 14px;
+    background:
+      radial-gradient(240px 100px at 88% 0%, color-mix(in srgb,var(--mood) 20%,transparent), transparent 72%),
+      linear-gradient(155deg,#0E182B 0%,#0B1323 58%,#0B1726 100%);
+  }
+
+  #display{display:flex;align-items:center;gap:12px;min-height:54px;position:relative;z-index:1}
+  #displayImg{
+    width:54px;height:54px;border-radius:16px;flex:0 0 auto;
+    object-fit:cover;display:none;
+    border:1.5px solid rgba(125,211,252,.55);
+    box-shadow:0 6px 18px rgba(0,0,0,.44);
+  }
+  #displayBody{flex:1;min-width:0}
+  #displayText{
+    font-size:1.2rem;font-weight:900;line-height:1.28;letter-spacing:-.01em;
+    color:#F8FAFC;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  #displayText.active{white-space:normal}
+
+  /* 9-bar Crisp Arctic Teal -> Sky -> Gold Equalizer */
+  .wave{display:flex;align-items:center;gap:3px;height:30px;flex:0 0 auto;opacity:.62;transition:opacity .18s}
+  .wave i{
+    width:3.2px;height:8px;border-radius:4px;
+    background:linear-gradient(180deg,#5EEAD4 0%,#38BDF8 55%,#FBBF24 100%);
+  }
+  .wave i:nth-child(2){height:14px}.wave i:nth-child(3){height:22px}
+  .wave i:nth-child(4){height:28px}.wave i:nth-child(5){height:18px}
+  .wave i:nth-child(6){height:26px}.wave i:nth-child(7){height:19px}
+  .wave i:nth-child(8){height:12px}.wave i:nth-child(9){height:8px}
+  #display.speaking .wave{opacity:1}
+  #display.speaking .wave i{animation:eqPulse .40s ease-in-out infinite alternate}
+  #display.speaking .wave i:nth-child(2){animation-delay:.06s}
+  #display.speaking .wave i:nth-child(3){animation-delay:.12s}
+  #display.speaking .wave i:nth-child(4){animation-delay:.18s}
+  #display.speaking .wave i:nth-child(5){animation-delay:.24s}
+  #display.speaking .wave i:nth-child(6){animation-delay:.30s}
+  #display.speaking .wave i:nth-child(7){animation-delay:.36s}
+  #display.speaking .wave i:nth-child(8){animation-delay:.42s}
+  #display.speaking .wave i:nth-child(9){animation-delay:.48s}
+  @keyframes eqPulse{from{transform:scaleY(.35)}to{transform:scaleY(1.22)}}
+
+  /* Refined Quick Action Trio */
+  .quickRow{
+    position:relative;z-index:1;
+    display:grid;grid-template-columns:1fr 1fr .68fr;gap:8px;
+    margin-top:11px;padding-top:11px;
+    border-top:1px solid rgba(148,163,184,.14);
+  }
+  .qBtn{
+    height:42px;border-radius:14px;font-size:.98rem;font-weight:800;color:#fff;
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.28), 0 6px 14px rgba(0,0,0,.32);
+    transition:transform .10s;
+  }
+  .qBtn:active{transform:scale(.94)}
+  #yesBtn{background:linear-gradient(135deg,#10B981 0%,#059669 100%)}
+  #noBtn{background:linear-gradient(135deg,#F43F5E 0%,#BE123C 100%)}
+  #replayBtn{
+    background:linear-gradient(135deg,#16253F 0%,#1E3254 100%);
+    border:1px solid rgba(56,189,248,.38);color:#7DD3FC;
+  }
+
+  /* ===== Harmonious Mode Strip ===== */
+  .modeStrip{
+    display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;
+    scroll-snap-type:x proximity;
+  }
+  .modePill{
+    flex:0 0 auto;scroll-snap-align:start;
+    height:40px;padding:0 13px 0 5px;border-radius:999px;
+    background:var(--surface);border:1px solid var(--line);
+    display:flex;align-items:center;gap:7px;
+    font-size:.86rem;font-weight:800;color:#E2E8F0;
+    box-shadow:0 6px 16px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.08);
+    transition:transform .12s;
+  }
+  .modePill:active{transform:scale(.93)}
+  .modeIcon{
+    width:30px;height:30px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.32);
+  }
+  #sosMode{
+    background:linear-gradient(135deg,rgba(190,18,60,.34),rgba(136,19,55,.46));
+    border-color:rgba(251,113,133,.52);color:#FFE4E6;
+  }
+
+  /* ===== Story-Ring Circular Favorites & Recents ===== */
+  #favStrip{display:none;margin-top:10px}
+  .favRow{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 4px}
+  .favChip{
+    flex:0 0 auto;width:64px;padding:0;text-align:center;
+    transition:transform .12s;
+  }
+  .favChip:active{transform:scale(.90)}
+  .favRing{
+    width:58px;height:58px;margin:0 auto;padding:2.4px;border-radius:50%;
+    background:linear-gradient(135deg,#14B8A6,#38BDF8 60%,#2563EB);
+  }
+  .favChip.starred .favRing{
+    background:linear-gradient(135deg,#FDE047,#F59E0B 60%,#EA580C);
+  }
+  .favRing img{
+    width:100%;height:100%;border-radius:50%;object-fit:cover;
+    border:2px solid #060A13;
+  }
+  .favChip span{
+    display:block;margin-top:5px;font-size:.73rem;font-weight:800;color:#CBD5E1;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+
+  /* ===== Life-Area Quick Filter Lenses ===== */
+  .lensRow{
+    display:flex;gap:7px;overflow-x:auto;padding:10px 0 4px;
+  }
+  .lens{
+    flex:0 0 auto;height:33px;padding:0 14px;border-radius:999px;
+    background:var(--surface);border:1px solid var(--line);
+    color:#94A3B8;font-size:.82rem;font-weight:800;
+    transition:transform .12s, background .16s, color .16s, border-color .16s;
+  }
+  .lens:active{transform:scale(.93)}
+  .lens.on{
+    background:linear-gradient(135deg,#0D9488,#0284C7);
+    border-color:rgba(125,211,252,.52);color:#fff;
+    box-shadow:0 5px 14px rgba(14,165,233,.30), inset 0 1px 0 rgba(255,255,255,.28);
+  }
+
+  /* ===== Editorial Magazine Bento Photo Grid (60 FPS GPU-Friendly) ===== */
+  .doors{
+    display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;
+  }
+  .door{
+    position:relative;height:166px;border-radius:24px;overflow:hidden;padding:0;
+    background:var(--surface);border:1px solid rgba(148,163,184,.22);
+    box-shadow:0 12px 26px rgba(0,0,0,.46);
+    text-align:left;transition:transform .12s ease;
+    contain:layout style paint;
+  }
+  .door.wide{
+    grid-column:1 / -1;height:182px;border-radius:26px;
+    border-color:rgba(125,211,252,.32);
+    box-shadow:0 16px 34px rgba(0,0,0,.52);
+  }
+  .door:active{transform:scale(.96)}
+  .door img{
+    position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  }
+  .door .veil{
+    position:absolute;inset:0;
+    background:linear-gradient(180deg,rgba(6,10,19,.04) 26%, rgba(6,10,19,.86) 100%);
+  }
+  .door .countTag{
+    position:absolute;top:11px;right:11px;
+    padding:4px 9px;border-radius:999px;
+    background:rgba(6,10,19,.72);border:1px solid rgba(255,255,255,.18);
+    font-size:.72rem;font-weight:800;color:#BAE6FD;
+  }
+  .door .lbWrap{
+    position:absolute;left:9px;right:9px;bottom:9px;
+    display:flex;align-items:center;justify-content:space-between;gap:6px;
+    padding:8px 11px;border-radius:15px;
+    background:rgba(8,14,26,.82);border:1px solid rgba(255,255,255,.15);
+  }
+  .door.wide .lbWrap{padding:10px 14px;border-radius:17px}
+  .door .lbLeft{display:flex;align-items:center;gap:8px;min-width:0}
+  .door .accentDot{
+    width:8px;height:8px;border-radius:50%;flex:0 0 auto;
+    background:var(--c);box-shadow:0 0 8px var(--c);
+  }
+  .door .lbText{
+    color:#F8FAFC;font-size:.96rem;font-weight:800;line-height:1.15;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .door.wide .lbText{font-size:1.12rem}
+  .door .chev{color:#7DD3FC;flex:0 0 auto}
+
+  /* ===== Board Tiles View ===== */
+  #boardView{display:none;margin-top:12px}
+  .subHead{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .backPill{
+    width:40px;height:40px;border-radius:14px;
+    background:var(--surface-2);border:1px solid var(--line-hi);
+    color:#E2E8F0;display:inline-flex;align-items:center;justify-content:center;
+  }
+  .backPill:active{transform:scale(.92)}
+  #boardTitle{
+    font-size:1.22rem;font-weight:900;display:flex;align-items:center;gap:8px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#F8FAFC;
+  }
+  #boardTitle .dot{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (min-width:680px){.tiles,.doors{grid-template-columns:1fr 1fr 1fr}}
+  .tile{
+    position:relative;border-radius:22px;overflow:hidden;padding:0;
+    background:var(--surface);border:1px solid rgba(148,163,184,.20);
+    box-shadow:0 12px 24px rgba(0,0,0,.44);
+    transition:transform .12s,border-color .16s;
+    contain:layout style paint;
+  }
+  .tile:active{transform:scale(.94)}
+  .tile img{width:100%;height:166px;object-fit:cover;display:block}
+  .tile .lb{
+    position:absolute;left:8px;right:8px;bottom:8px;
+    padding:7px 10px;border-radius:13px;
+    background:rgba(7,13,25,.84);border:1px solid rgba(255,255,255,.16);
+    font-size:.96rem;font-weight:800;color:#F8FAFC;text-align:center;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .tile.said{
+    border-color:#38BDF8;
+    box-shadow:0 0 0 2.5px #38BDF8, 0 0 22px rgba(56,189,248,.48);
+  }
+  .tile .favStar{
+    position:absolute;top:8px;right:8px;z-index:3;
+    width:34px;height:34px;border-radius:11px;
+    background:rgba(7,13,25,.76);border:1px solid rgba(255,255,255,.22);
+    color:#FCD34D;display:flex;align-items:center;justify-content:center;
+  }
+  .tile .favStar.on{
+    background:linear-gradient(135deg,#FDE047,#F59E0B);
+    color:#1E1300;border-color:#FEF08A;
+  }
+
+  /* ===== Mode Views ===== */
+  .view{display:none;margin-top:12px;animation:fadeUp .18s ease}
+  .glassCard{
+    background:var(--surface);border:1px solid var(--line);
+    border-radius:24px;padding:16px;
+    box-shadow:0 16px 36px rgba(0,0,0,.48);
+  }
+  .bigBtn{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;height:52px;border-radius:16px;margin:10px 0;
+    color:#fff;font-size:1.06rem;font-weight:800;text-decoration:none;
+    box-shadow:0 8px 18px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.24);
+    transition:transform .10s;
+  }
+  .bigBtn:active{transform:scale(.96)}
+  .phraseGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .phrase{
+    border-radius:16px;padding:15px 10px;color:#fff;
+    font-size:.96rem;font-weight:800;line-height:1.25;text-align:center;
+    border:1px solid rgba(255,255,255,.14);
+    box-shadow:0 6px 16px rgba(0,0,0,.28);
+    transition:transform .10s;
+  }
+  .phrase:active{transform:scale(.95)}
+  #scanPreview{width:100%;border-radius:16px;display:none;margin-bottom:10px;aspect-ratio:4/3;object-fit:cover}
+  #heardText{
+    font-size:1.26rem;font-weight:800;line-height:1.4;min-height:60px;
+    background:var(--surface-2);border:1px solid rgba(56,189,248,.38);
+    border-radius:18px;padding:14px;text-align:center;color:#fff;
+  }
+  #heardMatch{margin-top:12px;display:none;text-align:center}
+  #heardMatch img{width:130px;height:130px;object-fit:cover;border-radius:18px;margin:0 auto}
+  #heardMatch .lb{font-size:1.1rem;font-weight:800;margin-top:6px}
+  #mapFrame{width:100%;height:260px;border:0;border-radius:16px;display:none;margin-top:10px}
+  #destCard{
+    display:none;margin-top:12px;border-radius:18px;padding:16px;text-align:center;
+    background:linear-gradient(135deg,#0D9488,#0369A1);
+    font-size:1.32rem;font-weight:900;color:#fff;
+  }
+  #moneyAmount{
+    font-size:2.2rem;font-weight:900;color:#FDE047;text-align:center;
+    background:var(--surface-2);border:1px solid rgba(245,158,11,.42);
+    border-radius:18px;padding:14px;margin-bottom:10px;
+  }
+  .digitGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .digit{
+    height:54px;border-radius:15px;font-size:1.4rem;font-weight:900;color:#fff;
+    background:var(--surface-2);border:1px solid var(--line);
+  }
+  .digit:active{transform:scale(.94)}
+  #sosFlash{position:fixed;inset:0;background:#DC2626;opacity:0;pointer-events:none;z-index:80;display:none}
+  #sosFlash.on{display:block;animation:sosPulse .9s ease-in-out infinite}
+  @keyframes sosPulse{0%,100%{opacity:0}50%{opacity:.4}}
+  .sosRow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  #idCard{
+    display:none;margin-top:10px;border-radius:18px;padding:14px;
+    background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.45);
+    font-size:1rem;font-weight:700;line-height:1.65;
+  }
+  .painGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+  .pain{border-radius:15px;padding:10px 2px;color:#fff;font-size:1.35rem;font-weight:900}
+  .pain small{display:block;font-size:.86rem}
+  .pain:active{transform:scale(.93)}
+  .miniTitle{margin:16px 0 6px;font-size:.94rem;font-weight:800;color:#CBD5E1}
+
+  /* ===== Subtle Sync Toast ===== */
+  #syncToast{
+    position:fixed;left:50%;bottom:14px;transform:translateX(-50%) translateY(20px);
+    padding:8px 14px;border-radius:999px;z-index:65;
+    background:rgba(13,21,38,.96);border:1px solid rgba(16,185,129,.55);
+    color:#A7F3D0;font-size:.8rem;font-weight:800;white-space:nowrap;
+    box-shadow:0 10px 24px rgba(0,0,0,.55);
+    opacity:0;pointer-events:none;transition:opacity .22s, transform .22s;
+  }
+  #syncToast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* ===== Slide-Up Settings Sheet ===== */
+  .modal{
+    position:fixed;inset:0;z-index:70;display:none;align-items:flex-end;
+    background:rgba(4,7,14,.78);
+  }
+  .modal.open{display:flex}
+  .modalCard{
+    width:100%;max-width:560px;margin:0 auto;
+    background:#0B1323;border-radius:28px 28px 0 0;
+    border-top:1.5px solid rgba(56,189,248,.45);
+    padding:14px 16px 24px;max-height:84vh;overflow-y:auto;
+    box-shadow:0 -18px 46px rgba(0,0,0,.68);
+    animation:sheetUp .20s ease;
+  }
+  .sheetHandle{width:42px;height:4px;border-radius:99px;background:rgba(148,163,184,.32);margin:0 auto 12px}
+  .modalHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .modalHead strong{font-size:1.1rem;color:#F8FAFC}
+  .fieldRow{display:flex;gap:8px;margin-bottom:10px;align-items:center}
+  .fieldRow input[type=text],.fieldRow select{
+    flex:1;min-width:0;padding:11px 13px;border-radius:14px;
+    background:var(--surface-2);border:1px solid var(--line);
+    color:#fff;font-family:inherit;font-size:.94rem;outline:none;
+  }
+  .fieldRow select option{background:#0B1323;color:#fff}
+  .pillBtn{
+    padding:11px 16px;border-radius:14px;background:linear-gradient(135deg,#0D9488,#0284C7);
+    color:#fff;font-size:.92rem;font-weight:800;flex:0 0 auto;
+  }
+  #personalList{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  .pItem{
+    display:inline-flex;align-items:center;gap:4px;
+    background:rgba(14,165,233,.16);border:1px solid rgba(56,189,248,.42);
+    border-radius:999px;padding:4px 8px 4px 12px;
+  }
+  .pItem button{font-size:.9rem;font-weight:700;padding:4px}
+  .pItem .pDel{color:#FDA4AF;padding:4px 6px}
+  #syncBox,#historyBox{
+    margin-top:10px;padding:12px;border-radius:18px;
+    background:var(--surface);border:1px solid var(--line);
+  }
+  #syncStatusText{font-size:.85rem;color:#CBD5E1;margin-bottom:8px;line-height:1.45}
+  #historyList{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:180px;overflow-y:auto}
+  #historyList button{
+    text-align:left;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:12px;padding:9px 11px;font-size:.9rem;font-weight:700;color:#F8FAFC;
+  }
+  @keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @keyframes sheetUp{from{transform:translateY(34px);opacity:0}to{transform:none;opacity:1}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="mark" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round">
+        <path d="M4 12v0M8 8v8M12 5v14M16 8v8M20 12v0"/>
+      </svg>
+    </div>
+    <h1>VOICEBRIDGE</h1>
+  </div>
+  <div class="topActions">
+    <button class="syncDotBtn" id="topSyncPill" aria-label="Sync"><span class="dot"></span><span id="topSyncLabel">MySQL</span></button>
+    <button class="iconBtn boostOn" id="boostToggle" aria-label="Loud Boost">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+    </button>
+    <button class="iconBtn" id="searchToggle" aria-label="Search">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    </button>
+    <button class="iconBtn" id="settingsToggle" aria-label="Settings">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </div>
+</div>
+
+<div id="searchWrap">
+  <input id="searchBox" type="search" placeholder="খুঁজুন — পানি, ভাত, ডাক্তার...">
+</div>
+
+<main>
+  <div id="voiceStageWrap">
+    <div id="voiceStage">
+      <div id="display" aria-live="polite">
+        <img id="displayImg" alt="">
+        <div id="displayBody">
+          <div id="displayText">ছবিতে চাপ দিন</div>
+        </div>
+        <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="quickRow">
+        <button class="qBtn" id="yesBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          হ্যাঁ
+        </button>
+        <button class="qBtn" id="noBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          না
+        </button>
+        <button class="qBtn" id="replayBtn" aria-label="Replay">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modeStrip">
+    <button class="modePill" id="scanMode">
+      <span class="modeIcon" style="background:linear-gradient(135deg,#0EA5E9,#2563EB)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      </span>স্ক্যান
+    </button>
+    <button class="modePill" id="talkMode">
+      <span class="modeIcon" style="background:linear-gradient(135deg,#F59E0B,#D97706)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      </span>কথা
+    </button>
+    <button class="modePill" id="mapMode">
+      <span class="modeIcon" style="background:linear-gradient(135deg,#14B8A6,#0F766E)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      </span>ম্যাপ
+    </button>
+    <button class="modePill" id="moneyMode">
+      <span class="modeIcon" style="background:linear-gradient(135deg,#10B981,#047857)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg>
+      </span>টাকা
+    </button>
+    <button class="modePill" id="sosMode">
+      <span class="modeIcon" style="background:linear-gradient(135deg,#F43F5E,#991B1B)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      </span>SOS
+    </button>
+  </div>
+
+  <div id="sosFlash" aria-hidden="true"></div>
+  <div id="syncToast" aria-live="polite">✓ MySQL লাইভ সিঙ্ক</div>
+
+  <div id="homeView">
+    <div id="favStrip"><div class="favRow" id="favRow"></div></div>
+    <div class="lensRow" id="lensRow">
+      <button class="lens on" data-lens="all">সব</button>
+      <button class="lens" data-lens="daily">দৈনন্দিন</button>
+      <button class="lens" data-lens="food">খাবার</button>
+      <button class="lens" data-lens="health">স্বাস্থ্য</button>
+      <button class="lens" data-lens="outside">বাইরে</button>
+      <button class="lens" data-lens="people">মানুষ</button>
+    </div>
+    <div class="doors" id="doors"></div>
+    <div class="tiles" id="searchResults" style="display:none;margin-top:10px"></div>
+  </div>
+
+  <div id="boardView">
+    <div class="subHead">
+      <button class="backPill" id="backBtn" aria-label="Back">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <div id="boardTitle"></div>
+    </div>
+    <div class="tiles" id="tiles"></div>
+  </div>
+
+  <div class="view" id="scanView">
+    <div class="subHead"><button class="backPill backHome"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button><strong>স্ক্যান</strong></div>
+    <div class="glassCard">
+      <img id="scanPreview" alt="">
+      <label class="bigBtn" style="background:linear-gradient(135deg,#0EA5E9,#2563EB);cursor:pointer">
+        ছবি তুলুন
+        <input type="file" id="scanInput" accept="image/*" capture="environment" hidden>
+      </label>
+      <div class="phraseGrid" id="scanPhrases"></div>
+    </div>
+  </div>
+
+  <div class="view" id="talkView">
+    <div class="subHead"><button class="backPill backHome"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button><strong>কথা</strong></div>
+    <div class="glassCard">
+      <div id="heardText">🎤</div>
+      <div id="heardMatch"><img alt=""><div class="lb"></div></div>
+      <button class="bigBtn" id="micBtn" style="background:linear-gradient(135deg,#F59E0B,#D97706)">বলুন</button>
+      <div class="phraseGrid" id="replyPhrases"></div>
+    </div>
+  </div>
+
+  <div class="view" id="mapView">
+    <div class="subHead"><button class="backPill backHome"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button><strong>ম্যাপ</strong></div>
+    <div class="glassCard">
+      <div class="phraseGrid" id="placePhrases"></div>
+      <div id="destCard"></div>
+      <button class="bigBtn" id="locBtn" style="background:linear-gradient(135deg,#14B8A6,#0369A1)">অবস্থান</button>
+      <iframe id="mapFrame" title="Map" loading="lazy"></iframe>
+      <div class="phraseGrid" id="driverPhrases"></div>
+    </div>
+  </div>
+
+  <div class="view" id="moneyView">
+    <div class="subHead"><button class="backPill backHome"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button><strong>টাকা</strong></div>
+    <div class="glassCard">
+      <div id="moneyAmount">০ টাকা</div>
+      <div class="digitGrid" id="digitGrid"></div>
+      <button class="bigBtn" id="moneySpeak" style="background:linear-gradient(135deg,#10B981,#047857)">বলুন</button>
+      <div class="phraseGrid" id="bargainPhrases"></div>
+    </div>
+  </div>
+
+  <div class="view" id="sosView">
+    <div class="subHead"><button class="backPill backHome"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button><strong>SOS</strong></div>
+    <div class="glassCard">
+      <button class="bigBtn" id="sosBtn" style="background:linear-gradient(135deg,#F43F5E,#991B1B);height:60px;font-size:1.22rem">বিপদে আছি</button>
+      <div class="sosRow">
+        <a class="bigBtn" id="sosSms" style="background:linear-gradient(135deg,#0284C7,#1D4ED8)" href="#">SMS</a>
+        <a class="bigBtn" id="sosWa" style="background:linear-gradient(135deg,#10B981,#047857)" href="#" target="_blank" rel="noopener">WhatsApp</a>
+      </div>
+      <button class="bigBtn" id="idBtn" style="background:linear-gradient(135deg,#D97706,#B45309)">পরিচয় কার্ড</button>
+      <div id="idCard"></div>
+      <div class="miniTitle">ব্যথা (০–১০)</div>
+      <div class="painGrid" id="painGrid"></div>
+      <div class="miniTitle">কোথায় ব্যথা</div>
+      <div class="phraseGrid" id="bodyPhrases"></div>
+      <div class="miniTitle">জরুরি</div>
+      <div class="phraseGrid" id="protectPhrases"></div>
+    </div>
+  </div>
+</main>
+
+<div class="modal" id="settingsSheet" role="dialog" aria-modal="true">
+  <div class="modalCard">
+    <div class="sheetHandle"></div>
+    <div class="modalHead">
+      <strong>সেটিংস</strong>
+      <button class="iconBtn" id="settingsClose">✕</button>
+    </div>
+    <div class="fieldRow">
+      <span style="font-weight:800;font-size:.94rem">গতি</span>
+      <input type="range" id="rateRange" min="0.6" max="1.2" step="0.1" value="0.9" style="flex:1">
+    </div>
+    <div class="fieldRow">
+      <input type="text" id="personalInput" maxlength="100" placeholder="নতুন বাক্য">
+      <button class="pillBtn" id="addPersonal">+</button>
+    </div>
+    <div id="personalList"></div>
+    <div class="fieldRow">
+      <input type="text" id="profName" maxlength="60" placeholder="নাম">
+      <select id="profBlood" aria-label="রক্তের গ্রুপ" style="max-width:110px">
+        <option value="">রক্ত</option>
+        <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+        <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+      </select>
+    </div>
+    <div class="fieldRow">
+      <input type="text" id="profHealth" maxlength="120" placeholder="অ্যালার্জি / ওষুধ">
+    </div>
+    <div class="fieldRow">
+      <input type="text" id="profPhone" maxlength="20" inputmode="tel" placeholder="ফোন নম্বর">
+      <button class="pillBtn" id="saveProfile">সেভ</button>
+    </div>
+    <div id="syncBox">
+      <div id="syncStatusText">MySQL 8.0 + SQLite</div>
+      <button class="pillBtn" id="syncNowBtn" style="width:100%">সিঙ্ক করুন</button>
+    </div>
+    <div id="historyBox">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong style="font-size:.94rem">সাম্প্রতিক</strong>
+        <button class="pillBtn" id="clearHistoryBtn" style="background:#1E293B;padding:6px 12px;font-size:.82rem">মুছুন</button>
+      </div>
+      <div id="historyList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const CATEGORIES = [{"id": "needs", "label": "আমার দরকার", "color": "#0E9594", "door": 10, "guide": "কী দরকার? ছবিতে চাপ দিন।", "tiles": [{"label": "পানি", "sentence": "আমি পানি খেতে চাই।", "img": "photos/needs_00.jpg"}, {"label": "খাবার", "sentence": "আমার খিদা লেগেছে।", "img": "photos/needs_01.jpg"}, {"label": "বাথরুম", "sentence": "আমি বাথরুমে যাব।", "img": "photos/needs_02.jpg"}, {"label": "ঘুম", "sentence": "আমি ঘুমাতে চাই।", "img": "photos/needs_03.jpg"}, {"label": "গোসল", "sentence": "আমি গোসল করব।", "img": "photos/needs_04.jpg"}, {"label": "কাপড়", "sentence": "আমি কাপড় বদলাতে চাই।", "img": "photos/needs_05.jpg"}, {"label": "বাইরে যাব", "sentence": "আমি বাইরে যেতে চাই।", "img": "photos/needs_06.jpg"}, {"label": "বাসায় যাব", "sentence": "আমি বাসায় যেতে চাই।", "img": "photos/needs_07.jpg"}, {"label": "বসব", "sentence": "আমি বসতে চাই।", "img": "photos/needs_08.jpg"}, {"label": "শোব", "sentence": "আমি শুতে চাই।", "img": "photos/needs_09.jpg"}, {"label": "সাহায্য", "sentence": "আমাকে সাহায্য করুন।", "img": "photos/needs_10.jpg"}, {"label": "অপেক্ষা", "sentence": "একটু অপেক্ষা করুন।", "img": "photos/needs_11.jpg"}, {"label": "আবার বলুন", "sentence": "আবার বলুন, প্লিজ।", "img": "photos/needs_12.jpg"}, {"label": "বুঝিনি", "sentence": "আমি বুঝতে পারিনি।", "img": "photos/needs_13.jpg"}, {"label": "ধন্যবাদ", "sentence": "আপনাকে ধন্যবাদ।", "img": "photos/needs_14.jpg"}, {"label": "সালাম", "sentence": "আসসালামু আলাইকুম। কেমন আছেন?", "img": "photos/needs_15.jpg"}]}, {"id": "food", "label": "খাবার ও নাস্তা", "color": "#E8890C", "door": 3, "guide": "কী খেতে চান? ছবিতে চাপ দিন।", "tiles": [{"label": "ভাত", "sentence": "আমি ভাত খেতে চাই।", "img": "photos/food_00.jpg"}, {"label": "খিচুড়ি", "sentence": "আমি খিচুড়ি খেতে চাই।", "img": "photos/food_01.jpg"}, {"label": "পোলাও", "sentence": "আমি পোলাও খেতে চাই।", "img": "photos/food_02.jpg"}, {"label": "বিরিয়ানি", "sentence": "আমি বিরিয়ানি খেতে চাই।", "img": "photos/food_03.jpg"}, {"label": "তেহারি", "sentence": "আমি তেহারি খেতে চাই।", "img": "photos/food_04.jpg"}, {"label": "রুটি", "sentence": "আমি রুটি খেতে চাই।", "img": "photos/food_05.jpg"}, {"label": "পরোটা", "sentence": "আমি পরোটা খেতে চাই।", "img": "photos/food_06.jpg"}, {"label": "ডাল", "sentence": "আমি ডাল খেতে চাই।", "img": "photos/food_07.jpg"}, {"label": "সবজি", "sentence": "আমি সবজি খেতে চাই।", "img": "photos/food_08.jpg"}, {"label": "ভর্তা", "sentence": "আমি ভর্তা খেতে চাই।", "img": "photos/food_09.jpg"}, {"label": "ইলিশ মাছ", "sentence": "আমি ইলিশ মাছ খেতে চাই।", "img": "photos/food_10.jpg"}, {"label": "মাছ ভাজা", "sentence": "আমি মাছ ভাজা খেতে চাই।", "img": "photos/food_11.jpg"}, {"label": "মুরগির মাংস", "sentence": "আমি মুরগির মাংস খেতে চাই।", "img": "photos/food_12.jpg"}, {"label": "গরুর মাংস", "sentence": "আমি গরুর মাংস খেতে চাই।", "img": "photos/food_13.jpg"}, {"label": "খাসির মাংস", "sentence": "আমি খাসির মাংস খেতে চাই।", "img": "photos/food_14.jpg"}, {"label": "ডিম", "sentence": "আমি ডিম খেতে চাই।", "img": "photos/food_15.jpg"}, {"label": "চিংড়ি", "sentence": "আমি চিংড়ি খেতে চাই।", "img": "photos/food_16.jpg"}, {"label": "শুঁটকি", "sentence": "আমি শুঁটকি খেতে চাই।", "img": "photos/food_17.jpg"}, {"label": "ফুচকা", "sentence": "আমি ফুচকা খেতে চাই।", "img": "photos/food_18.jpg"}, {"label": "চটপটি", "sentence": "আমি চটপটি খেতে চাই।", "img": "photos/food_19.jpg"}, {"label": "সিঙ্গারা", "sentence": "আমি সিঙ্গারা খেতে চাই।", "img": "photos/food_20.jpg"}, {"label": "সমুচা", "sentence": "আমি সমুচা খেতে চাই।", "img": "photos/food_21.jpg"}, {"label": "পেঁয়াজু", "sentence": "আমি পেঁয়াজু খেতে চাই।", "img": "photos/food_22.jpg"}, {"label": "হালিম", "sentence": "আমি হালিম খেতে চাই।", "img": "photos/food_23.jpg"}]}, {"id": "sweet", "label": "ফল, মিষ্টি ও পানীয়", "color": "#D6336C", "door": 7, "guide": "কী খেতে চান? ছবিতে চাপ দিন।", "tiles": [{"label": "পিঠা", "sentence": "আমি পিঠা খেতে চাই।", "img": "photos/sweet_00.jpg"}, {"label": "রসগোল্লা", "sentence": "আমি রসগোল্লা খেতে চাই।", "img": "photos/sweet_01.jpg"}, {"label": "চমচম", "sentence": "আমি চমচম খেতে চাই।", "img": "photos/sweet_02.jpg"}, {"label": "মিষ্টি দই", "sentence": "আমি মিষ্টি দই খেতে চাই।", "img": "photos/sweet_03.jpg"}, {"label": "ফিরনি", "sentence": "আমি ফিরনি খেতে চাই।", "img": "photos/sweet_04.jpg"}, {"label": "জিলাপি", "sentence": "আমি জিলাপি খেতে চাই।", "img": "photos/sweet_05.jpg"}, {"label": "লাড্ডু", "sentence": "আমি লাড্ডু খেতে চাই।", "img": "photos/sweet_06.jpg"}, {"label": "আম", "sentence": "আমি আম খেতে চাই।", "img": "photos/sweet_07.jpg"}, {"label": "কাঁঠাল", "sentence": "আমি কাঁঠাল খেতে চাই।", "img": "photos/sweet_08.jpg"}, {"label": "লিচু", "sentence": "আমি লিচু খেতে চাই।", "img": "photos/sweet_09.jpg"}, {"label": "কলা", "sentence": "আমি কলা খেতে চাই।", "img": "photos/sweet_10.jpg"}, {"label": "আনারস", "sentence": "আমি আনারস খেতে চাই।", "img": "photos/sweet_11.jpg"}, {"label": "তরমুজ", "sentence": "আমি তরমুজ খেতে চাই।", "img": "photos/sweet_12.jpg"}, {"label": "পেয়ারা", "sentence": "আমি পেয়ারা খেতে চাই।", "img": "photos/sweet_13.jpg"}, {"label": "পেঁপে", "sentence": "আমি পেঁপে খেতে চাই।", "img": "photos/sweet_14.jpg"}, {"label": "কমলা", "sentence": "আমি কমলা খেতে চাই।", "img": "photos/sweet_15.jpg"}, {"label": "আঙুর", "sentence": "আমি আঙুর খেতে চাই।", "img": "photos/sweet_16.jpg"}, {"label": "আপেল", "sentence": "আমি আপেল খেতে চাই।", "img": "photos/sweet_17.jpg"}, {"label": "খেজুর", "sentence": "আমি খেজুর খেতে চাই।", "img": "photos/sweet_18.jpg"}, {"label": "চা", "sentence": "আমি চা খেতে চাই।", "img": "photos/sweet_19.jpg"}, {"label": "কফি", "sentence": "আমি কফি খেতে চাই।", "img": "photos/sweet_20.jpg"}, {"label": "ডাবের পানি", "sentence": "আমি ডাবের পানি খেতে চাই।", "img": "photos/sweet_21.jpg"}, {"label": "শরবত", "sentence": "আমি শরবত খেতে চাই।", "img": "photos/sweet_22.jpg"}, {"label": "দুধ", "sentence": "আমি দুধ খেতে চাই।", "img": "photos/sweet_23.jpg"}]}, {"id": "body", "label": "শরীর ও ব্যথা", "color": "#E4572E", "door": 0, "guide": "শরীরের কোথায় সমস্যা? ছবিতে চাপ দিন।", "tiles": [{"label": "মাথা", "sentence": "আমার মাথা ব্যথা করছে।", "img": "photos/body_00.jpg"}, {"label": "পেট", "sentence": "আমার পেট ব্যথা করছে।", "img": "photos/body_01.jpg"}, {"label": "দাঁত", "sentence": "আমার দাঁত ব্যথা করছে।", "img": "photos/body_02.jpg"}, {"label": "কান", "sentence": "আমার কান ব্যথা করছে।", "img": "photos/body_03.jpg"}, {"label": "চোখ", "sentence": "আমার চোখ ব্যথা করছে।", "img": "photos/body_04.jpg"}, {"label": "হাত", "sentence": "আমার হাত ব্যথা করছে।", "img": "photos/body_05.jpg"}, {"label": "পা", "sentence": "আমার পা ব্যথা করছে।", "img": "photos/body_06.jpg"}, {"label": "বুক", "sentence": "আমার বুক ব্যথা করছে।", "img": "photos/body_07.jpg"}, {"label": "পিঠ", "sentence": "আমার পিঠ ব্যথা করছে।", "img": "photos/body_08.jpg"}, {"label": "জ্বর", "sentence": "আমার জ্বর এসেছে।", "img": "photos/body_09.jpg"}, {"label": "কাশি", "sentence": "আমার কাশি হচ্ছে।", "img": "photos/body_10.jpg"}, {"label": "বমি", "sentence": "আমার বমি পাচ্ছে।", "img": "photos/body_11.jpg"}, {"label": "মাথা ঘুরছে", "sentence": "আমার মাথা ঘুরছে।", "img": "photos/body_12.jpg"}, {"label": "শ্বাসকষ্ট", "sentence": "আমার শ্বাস নিতে কষ্ট হচ্ছে।", "img": "photos/body_13.jpg"}, {"label": "ওষুধ", "sentence": "আমার ওষুধ লাগবে।", "img": "photos/body_14.jpg"}, {"label": "ডাক্তার", "sentence": "ডাক্তার ডাকুন।", "img": "photos/body_15.jpg"}]}, {"id": "feelings", "label": "মনের কথা", "color": "#7B5EA7", "door": 0, "guide": "মনের কথা বলুন। ছবিতে চাপ দিন।", "tiles": [{"label": "খুশি", "sentence": "আমি খুব খুশি।", "img": "photos/feelings_00.jpg"}, {"label": "মন খারাপ", "sentence": "আমার মন খারাপ।", "img": "photos/feelings_01.jpg"}, {"label": "রাগ", "sentence": "আমার রাগ হচ্ছে।", "img": "photos/feelings_02.jpg"}, {"label": "ভয়", "sentence": "আমার ভয় লাগছে।", "img": "photos/feelings_03.jpg"}, {"label": "ক্লান্ত", "sentence": "আমি খুব ক্লান্ত।", "img": "photos/feelings_04.jpg"}, {"label": "একা লাগছে", "sentence": "আমার একা লাগছে।", "img": "photos/feelings_05.jpg"}, {"label": "ভালোবাসি", "sentence": "আমি তোমাকে ভালোবাসি।", "img": "photos/feelings_06.jpg"}, {"label": "কাছে আসুন", "sentence": "আমার কাছে আসুন।", "img": "photos/feelings_07.jpg"}, {"label": "একা থাকব", "sentence": "আমি একা থাকতে চাই।", "img": "photos/feelings_08.jpg"}, {"label": "গান", "sentence": "আমি গান শুনতে চাই।", "img": "photos/feelings_09.jpg"}, {"label": "খেলা", "sentence": "আমি খেলতে চাই।", "img": "photos/feelings_10.jpg"}, {"label": "গল্প", "sentence": "আমাকে গল্প বলুন।", "img": "photos/feelings_11.jpg"}, {"label": "ঘুরতে যাব", "sentence": "আমি বাইরে ঘুরতে চাই।", "img": "photos/feelings_12.jpg"}, {"label": "ভালো আছি", "sentence": "আমি ভালো আছি।", "img": "photos/feelings_13.jpg"}, {"label": "কান্না", "sentence": "আমার কাঁদতে ইচ্ছা করছে।", "img": "photos/feelings_14.jpg"}, {"label": "হাসি", "sentence": "আমার হাসি পাচ্ছে।", "img": "photos/feelings_15.jpg"}]}, {"id": "people", "label": "পরিবার ও মানুষ", "color": "#2276C9", "door": 0, "guide": "কাকে ডাকতে চান? ছবিতে চাপ দিন।", "tiles": [{"label": "মা", "sentence": "মাকে ডাকুন।", "img": "photos/people_00.jpg"}, {"label": "বাবা", "sentence": "বাবাকে ডাকুন।", "img": "photos/people_01.jpg"}, {"label": "ভাই", "sentence": "ভাইকে ডাকুন।", "img": "photos/people_02.jpg"}, {"label": "বোন", "sentence": "বোনকে ডাকুন।", "img": "photos/people_03.jpg"}, {"label": "দাদা", "sentence": "দাদাকে ডাকুন।", "img": "photos/people_04.jpg"}, {"label": "দাদি", "sentence": "দাদিকে ডাকুন।", "img": "photos/people_05.jpg"}, {"label": "বন্ধু", "sentence": "বন্ধুকে ডাকুন।", "img": "photos/people_06.jpg"}, {"label": "শিক্ষক", "sentence": "শিক্ষককে ডাকুন।", "img": "photos/people_07.jpg"}, {"label": "নার্স", "sentence": "নার্সকে ডাকুন।", "img": "photos/people_08.jpg"}, {"label": "পুলিশ", "sentence": "পুলিশকে ডাকুন।", "img": "photos/people_09.jpg"}, {"label": "বাবু", "sentence": "বাবুকে ডাকুন।", "img": "photos/people_10.jpg"}, {"label": "ফোন করুন", "sentence": "আমার পরিবারকে ফোন করুন।", "img": "photos/people_11.jpg"}, {"label": "অতিথি", "sentence": "বসুন, চা খান।", "img": "photos/people_12.jpg"}, {"label": "বিদায়", "sentence": "বিদায়। আবার আসবেন।", "img": "photos/people_13.jpg"}, {"label": "দেখা", "sentence": "আমি দেখা করতে চাই।", "img": "photos/people_14.jpg"}, {"label": "প্রতিবেশী", "sentence": "প্রতিবেশীকে ডাকুন।", "img": "photos/people_15.jpg"}]}, {"id": "home", "label": "বাসা ও প্রতিদিন", "color": "#2B8A3E", "door": 0, "guide": "বাসায় কী লাগবে? ছবিতে চাপ দিন।", "tiles": [{"label": "নামাজ", "sentence": "আমি নামাজ পড়ব।", "img": "photos/home_00.jpg"}, {"label": "দোয়া", "sentence": "আমি দোয়া করব।", "img": "photos/home_01.jpg"}, {"label": "টিভি", "sentence": "আমি টিভি দেখতে চাই।", "img": "photos/home_02.jpg"}, {"label": "ফোন", "sentence": "আমার ফোনটা দিন।", "img": "photos/home_03.jpg"}, {"label": "চার্জ", "sentence": "ফোনে চার্জ দিন।", "img": "photos/home_04.jpg"}, {"label": "ফ্যান", "sentence": "ফ্যান চালু করুন।", "img": "photos/home_05.jpg"}, {"label": "বাতি", "sentence": "বাতি জ্বালান।", "img": "photos/home_06.jpg"}, {"label": "জানালা", "sentence": "জানালা খুলুন।", "img": "photos/home_07.jpg"}, {"label": "দরজা", "sentence": "দরজা খুলুন।", "img": "photos/home_08.jpg"}, {"label": "চাবি", "sentence": "আমার চাবি লাগবে।", "img": "photos/home_09.jpg"}, {"label": "পরিষ্কার", "sentence": "ঘর পরিষ্কার করুন।", "img": "photos/home_10.jpg"}, {"label": "রান্না", "sentence": "আমি রান্না করতে চাই।", "img": "photos/home_11.jpg"}, {"label": "কাপড় ধোয়া", "sentence": "কাপড় ধুতে হবে।", "img": "photos/home_12.jpg"}, {"label": "দাঁত মাজা", "sentence": "আমি দাঁত মাজব।", "img": "photos/home_13.jpg"}, {"label": "আয়না", "sentence": "আমাকে আয়না দিন।", "img": "photos/home_14.jpg"}, {"label": "ছাতা", "sentence": "আমার ছাতা লাগবে।", "img": "photos/home_15.jpg"}]}, {"id": "clothes", "label": "পোশাক ও জিনিসপত্র", "color": "#A61E4D", "door": 0, "guide": "কী পরতে চান? ছবিতে চাপ দিন।", "tiles": [{"label": "শাড়ি", "sentence": "আমি শাড়ি পরতে চাই।", "img": "photos/clothes_00.jpg"}, {"label": "পাঞ্জাবি", "sentence": "আমি পাঞ্জাবি পরতে চাই।", "img": "photos/clothes_01.jpg"}, {"label": "লুঙ্গি", "sentence": "আমি লুঙ্গি পরতে চাই।", "img": "photos/clothes_02.jpg"}, {"label": "শার্ট", "sentence": "আমি শার্ট পরতে চাই।", "img": "photos/clothes_03.jpg"}, {"label": "প্যান্ট", "sentence": "আমি প্যান্ট পরতে চাই।", "img": "photos/clothes_04.jpg"}, {"label": "সালোয়ার কামিজ", "sentence": "আমি সালোয়ার কামিজ পরতে চাই।", "img": "photos/clothes_05.jpg"}, {"label": "হিজাব", "sentence": "আমি হিজাব পরতে চাই।", "img": "photos/clothes_06.jpg"}, {"label": "টুপি", "sentence": "আমি টুপি পরতে চাই।", "img": "photos/clothes_07.jpg"}, {"label": "জুতা", "sentence": "আমি জুতা পরতে চাই।", "img": "photos/clothes_08.jpg"}, {"label": "স্যান্ডেল", "sentence": "আমি স্যান্ডেল পরতে চাই।", "img": "photos/clothes_09.jpg"}, {"label": "মোজা", "sentence": "আমি মোজা পরতে চাই।", "img": "photos/clothes_10.jpg"}, {"label": "চশমা", "sentence": "আমার চশমা লাগবে।", "img": "photos/clothes_11.jpg"}, {"label": "ঘড়ি", "sentence": "আমার ঘড়ি লাগবে।", "img": "photos/clothes_12.jpg"}, {"label": "ব্যাগ", "sentence": "আমার ব্যাগটা দিন।", "img": "photos/clothes_13.jpg"}, {"label": "গামছা", "sentence": "আমার গামছা লাগবে।", "img": "photos/clothes_14.jpg"}, {"label": "কম্বল", "sentence": "আমার কম্বল লাগবে।", "img": "photos/clothes_15.jpg"}]}, {"id": "outside", "label": "স্কুল, বাইরে ও বাজার", "color": "#3B5BDB", "door": 4, "guide": "কোথায় যাবেন? ছবিতে চাপ দিন।", "tiles": [{"label": "স্কুল", "sentence": "আমি স্কুলে যাব।", "img": "photos/outside_00.jpg"}, {"label": "বই পড়ব", "sentence": "আমি বই পড়তে চাই।", "img": "photos/outside_01.jpg"}, {"label": "খাতা", "sentence": "আমার খাতা লাগবে।", "img": "photos/outside_02.jpg"}, {"label": "কলম", "sentence": "আমার কলম লাগবে।", "img": "photos/outside_03.jpg"}, {"label": "বাজার", "sentence": "আমি বাজারে যাব।", "img": "photos/outside_04.jpg"}, {"label": "টাকা", "sentence": "আমার টাকা লাগবে।", "img": "photos/outside_05.jpg"}, {"label": "কিনতে চাই", "sentence": "আমি এটা কিনতে চাই।", "img": "photos/outside_06.jpg"}, {"label": "প্রশ্ন", "sentence": "আমার প্রশ্ন আছে।", "img": "photos/outside_07.jpg"}, {"label": "দাম কত", "sentence": "এটার দাম কত?", "img": "photos/outside_08.jpg"}, {"label": "রিকশা", "sentence": "রিকশা ডাকুন।", "img": "photos/outside_09.jpg"}, {"label": "বাস", "sentence": "আমি বাসে যাব।", "img": "photos/outside_10.jpg"}, {"label": "নৌকা", "sentence": "আমি নৌকায় যাব।", "img": "photos/outside_11.jpg"}, {"label": "মসজিদ", "sentence": "আমি মসজিদে যাব।", "img": "photos/outside_12.jpg"}, {"label": "হাসপাতাল", "sentence": "আমি হাসপাতালে যাব।", "img": "photos/outside_13.jpg"}, {"label": "পার্ক", "sentence": "আমি পার্কে যাব।", "img": "photos/outside_14.jpg"}, {"label": "কাজ", "sentence": "আমি কাজ করতে চাই।", "img": "photos/outside_15.jpg"}]}, {"id": "transport", "label": "যাতায়াত ও জায়গা", "color": "#0B7285", "door": 0, "guide": "কীসে যাবেন? ছবিতে চাপ দিন।", "tiles": [{"label": "রিকশা", "sentence": "আমি রিকশায় যাব।", "img": "photos/transport_00.jpg"}, {"label": "সিএনজি", "sentence": "আমি সিএনজিতে যাব।", "img": "photos/transport_01.jpg"}, {"label": "বাস", "sentence": "আমি বাসে যাব।", "img": "photos/transport_02.jpg"}, {"label": "ট্রেন", "sentence": "আমি ট্রেনে যাব।", "img": "photos/transport_03.jpg"}, {"label": "নৌকা", "sentence": "আমি নৌকায় যাব।", "img": "photos/transport_04.jpg"}, {"label": "লঞ্চ", "sentence": "আমি লঞ্চে যাব।", "img": "photos/transport_05.jpg"}, {"label": "মোটরসাইকেল", "sentence": "আমি মোটরসাইকেলে যাব।", "img": "photos/transport_06.jpg"}, {"label": "সাইকেল", "sentence": "আমি সাইকেলে যাব।", "img": "photos/transport_07.jpg"}, {"label": "গাড়ি", "sentence": "আমি গাড়িতে যাব।", "img": "photos/transport_08.jpg"}, {"label": "বিমান", "sentence": "আমি বিমানে যাব।", "img": "photos/transport_09.jpg"}, {"label": "মসজিদ", "sentence": "আমি মসজিদে যাব।", "img": "photos/transport_10.jpg"}, {"label": "মন্দির", "sentence": "আমি মন্দিরে যাব।", "img": "photos/transport_11.jpg"}, {"label": "হাসপাতাল", "sentence": "আমি হাসপাতালে যাব।", "img": "photos/transport_12.jpg"}, {"label": "বাজার", "sentence": "আমি বাজারে যাব।", "img": "photos/transport_13.jpg"}, {"label": "পার্ক", "sentence": "আমি পার্কে যাব।", "img": "photos/transport_14.jpg"}, {"label": "নদী", "sentence": "আমি নদী দেখতে চাই।", "img": "photos/transport_15.jpg"}]}, {"id": "time", "label": "সময়, আবহাওয়া ও প্রকৃতি", "color": "#E67700", "door": 8, "guide": "কখন? ছবিতে চাপ দিন।", "tiles": [{"label": "সকাল", "sentence": "এখন সকাল।", "img": "photos/time_00.jpg"}, {"label": "দুপুর", "sentence": "এখন দুপুর।", "img": "photos/time_01.jpg"}, {"label": "বিকাল", "sentence": "এখন বিকাল।", "img": "photos/time_02.jpg"}, {"label": "রাত", "sentence": "এখন রাত।", "img": "photos/time_03.jpg"}, {"label": "আজ", "sentence": "আমি আজ যাব।", "img": "photos/time_04.jpg"}, {"label": "কাল", "sentence": "আমি কাল যাব।", "img": "photos/time_05.jpg"}, {"label": "এখন", "sentence": "আমি এখন যাব।", "img": "photos/time_06.jpg"}, {"label": "পরে", "sentence": "আমি পরে যাব।", "img": "photos/time_07.jpg"}, {"label": "বৃষ্টি", "sentence": "বৃষ্টি হচ্ছে।", "img": "photos/time_08.jpg"}, {"label": "রোদ", "sentence": "রোদ উঠেছে।", "img": "photos/time_09.jpg"}, {"label": "গরম", "sentence": "আমার গরম লাগছে।", "img": "photos/time_10.jpg"}, {"label": "ঠান্ডা", "sentence": "আমার ঠান্ডা লাগছে।", "img": "photos/time_11.jpg"}, {"label": "বন্যা", "sentence": "বন্যা হয়েছে।", "img": "photos/time_12.jpg"}, {"label": "ঝড়", "sentence": "ঝড় হচ্ছে।", "img": "photos/time_13.jpg"}, {"label": "ফুল", "sentence": "আমি ফুল চাই।", "img": "photos/time_14.jpg"}, {"label": "বিড়াল", "sentence": "আমি বিড়াল দেখতে চাই।", "img": "photos/time_15.jpg"}]}, {"id": "emergency", "label": "জরুরি সাহায্য", "color": "#D00000", "door": 4, "guide": "জরুরি সাহায্য। ছবিতে চাপ দিন।", "tiles": [{"label": "সাহায্য করুন", "sentence": "সাহায্য করুন! আমার এখনই সাহায্য লাগবে!", "img": "photos/emergency_00.jpg"}, {"label": "খুব ব্যথা", "sentence": "আমার খুব ব্যথা হচ্ছে। ডাক্তার ডাকুন।", "img": "photos/emergency_01.jpg"}, {"label": "শ্বাসকষ্ট", "sentence": "আমার শ্বাস নিতে কষ্ট হচ্ছে। আমাকে হাসপাতালে নিয়ে যান।", "img": "photos/emergency_02.jpg"}, {"label": "হাসপাতাল", "sentence": "আমাকে হাসপাতালে নিয়ে যান।", "img": "photos/emergency_03.jpg"}, {"label": "অ্যাম্বুলেন্স", "sentence": "অ্যাম্বুলেন্স ডাকুন।", "img": "photos/emergency_04.jpg"}, {"label": "পুলিশ", "sentence": "পুলিশ ডাকুন।", "img": "photos/emergency_05.jpg"}, {"label": "আগুন", "sentence": "আগুন লেগেছে! সাহায্য করুন!", "img": "photos/emergency_06.jpg"}, {"label": "পড়ে গেছি", "sentence": "আমি পড়ে গেছি। আমাকে উঠতে সাহায্য করুন।", "img": "photos/emergency_07.jpg"}, {"label": "পরিবারকে ফোন", "sentence": "আমার পরিবারকে ফোন করুন।", "img": "photos/emergency_08.jpg"}, {"label": "রক্ত পড়ছে", "sentence": "আমার রক্ত পড়ছে।", "img": "photos/emergency_09.jpg"}, {"label": "মাথায় আঘাত", "sentence": "আমার মাথায় আঘাত লেগেছে।", "img": "photos/emergency_10.jpg"}, {"label": "পুড়ে গেছি", "sentence": "আমি পুড়ে গেছি।", "img": "photos/emergency_11.jpg"}, {"label": "হারিয়ে গেছি", "sentence": "আমি হারিয়ে গেছি।", "img": "photos/emergency_12.jpg"}, {"label": "চোর", "sentence": "চোর! চোর ধরুন!", "img": "photos/emergency_13.jpg"}, {"label": "ডুবে যাচ্ছি", "sentence": "আমি পানিতে ডুবে যাচ্ছি। সাহায্য করুন!", "img": "photos/emergency_14.jpg"}, {"label": "সাপ", "sentence": "সাপ! সাবধান!", "img": "photos/emergency_15.jpg"}]}, {"id": "fish", "label": "মাছের জাত", "color": "#0e7c86", "door": 2, "guide": "কোন মাছ খাবেন, ছবিতে চাপ দিন।", "tiles": [{"label": "রুই মাছ", "sentence": "আমি রুই মাছ কিনতে চাই।", "img": "photos/fish_00.jpg"}, {"label": "কাতলা মাছ", "sentence": "আমি কাতলা মাছ কিনতে চাই।", "img": "photos/fish_01.jpg"}, {"label": "ইলিশ মাছ", "sentence": "আমি ইলিশ মাছ কিনতে চাই।", "img": "photos/fish_02.jpg"}, {"label": "পাঙাশ মাছ", "sentence": "আমি পাঙাশ মাছ কিনতে চাই।", "img": "photos/fish_03.jpg"}, {"label": "তেলাপিয়া", "sentence": "আমি তেলাপিয়া মাছ কিনতে চাই।", "img": "photos/fish_04.jpg"}, {"label": "শিং মাছ", "sentence": "আমি শিং মাছ কিনতে চাই।", "img": "photos/fish_05.jpg"}, {"label": "মাগুর মাছ", "sentence": "আমি মাগুর মাছ কিনতে চাই।", "img": "photos/fish_06.jpg"}, {"label": "কই মাছ", "sentence": "আমি কই মাছ কিনতে চাই।", "img": "photos/fish_07.jpg"}, {"label": "পাবদা মাছ", "sentence": "আমি পাবদা মাছ কিনতে চাই।", "img": "photos/fish_08.jpg"}, {"label": "বোয়াল মাছ", "sentence": "আমি বোয়াল মাছ কিনতে চাই।", "img": "photos/fish_09.jpg"}, {"label": "চিতল মাছ", "sentence": "আমি চিতল মাছ কিনতে চাই।", "img": "photos/fish_10.jpg"}, {"label": "টেংরা মাছ", "sentence": "আমি টেংরা মাছ কিনতে চাই।", "img": "photos/fish_11.jpg"}, {"label": "পুঁটি মাছ", "sentence": "আমি পুঁটি মাছ কিনতে চাই।", "img": "photos/fish_12.jpg"}, {"label": "চিংড়ি", "sentence": "আমি চিংড়ি কিনতে চাই।", "img": "photos/fish_13.jpg"}, {"label": "কাঁকড়া", "sentence": "আমি কাঁকড়া কিনতে চাই।", "img": "photos/fish_14.jpg"}, {"label": "শুঁটকি", "sentence": "আমি শুঁটকি কিনতে চাই।", "img": "photos/fish_15.jpg"}]}, {"id": "bazaar", "label": "বাজারে কেনাকাটা", "color": "#b45309", "door": 6, "guide": "বাজারে যা কিনবেন, ছবিতে চাপ দিন।", "tiles": [{"label": "চাল", "sentence": "আমি চাল কিনতে চাই।", "img": "photos/bazaar_00.jpg"}, {"label": "আলু", "sentence": "আমি আলু কিনতে চাই।", "img": "photos/bazaar_01.jpg"}, {"label": "পেঁয়াজ", "sentence": "আমি পেঁয়াজ কিনতে চাই।", "img": "photos/bazaar_02.jpg"}, {"label": "রসুন", "sentence": "আমি রসুন কিনতে চাই।", "img": "photos/bazaar_03.jpg"}, {"label": "আদা", "sentence": "আমি আদা কিনতে চাই।", "img": "photos/bazaar_04.jpg"}, {"label": "মরিচ", "sentence": "আমি মরিচ কিনতে চাই।", "img": "photos/bazaar_05.jpg"}, {"label": "টমেটো", "sentence": "আমি টমেটো কিনতে চাই।", "img": "photos/bazaar_06.jpg"}, {"label": "বেগুন", "sentence": "আমি বেগুন কিনতে চাই।", "img": "photos/bazaar_07.jpg"}, {"label": "লাউ", "sentence": "আমি লাউ কিনতে চাই।", "img": "photos/bazaar_08.jpg"}, {"label": "কুমড়া", "sentence": "আমি কুমড়া কিনতে চাই।", "img": "photos/bazaar_09.jpg"}, {"label": "তেল", "sentence": "আমি তেল কিনতে চাই।", "img": "photos/bazaar_10.jpg"}, {"label": "লবণ", "sentence": "আমি লবণ কিনতে চাই।", "img": "photos/bazaar_11.jpg"}, {"label": "চিনি", "sentence": "আমি চিনি কিনতে চাই।", "img": "photos/bazaar_12.jpg"}, {"label": "আটা", "sentence": "আমি আটা কিনতে চাই।", "img": "photos/bazaar_13.jpg"}, {"label": "সাবান", "sentence": "আমি সাবান কিনতে চাই।", "img": "photos/bazaar_14.jpg"}, {"label": "এক কেজি দিন", "sentence": "আমাকে এক কেজি দিন।", "img": "photos/bazaar_15.jpg"}]}, {"id": "hospital", "label": "হাসপাতালে ডাক্তারকে", "color": "#be123c", "door": 0, "guide": "ডাক্তারকে যা বলবেন, ছবিতে চাপ দিন।", "tiles": [{"label": "রক্তচাপ মাপুন", "sentence": "আমার রক্তচাপ মেপে দিন।", "img": "photos/hospital_00.jpg"}, {"label": "ডায়াবেটিস", "sentence": "আমার ডায়াবেটিস আছে।", "img": "photos/hospital_01.jpg"}, {"label": "রক্ত পরীক্ষা", "sentence": "আমার রক্ত পরীক্ষা করতে হবে।", "img": "photos/hospital_02.jpg"}, {"label": "এক্স-রে", "sentence": "আমার এক্স-রে করতে হবে।", "img": "photos/hospital_03.jpg"}, {"label": "ইনজেকশন", "sentence": "আমাকে ইনজেকশন দিতে হবে।", "img": "photos/hospital_04.jpg"}, {"label": "স্যালাইন", "sentence": "আমাকে স্যালাইন দিতে হবে।", "img": "photos/hospital_05.jpg"}, {"label": "অক্সিজেন", "sentence": "আমার অক্সিজেন লাগবে।", "img": "photos/hospital_06.jpg"}, {"label": "ব্যান্ডেজ", "sentence": "আমাকে ব্যান্ডেজ করে দিন।", "img": "photos/hospital_07.jpg"}, {"label": "অপারেশন", "sentence": "আমার অপারেশন লাগবে কি?", "img": "photos/hospital_08.jpg"}, {"label": "হুইলচেয়ার", "sentence": "আমার হুইলচেয়ার লাগবে।", "img": "photos/hospital_09.jpg"}, {"label": "বিছানা", "sentence": "আমি বিছানায় শুতে চাই।", "img": "photos/hospital_10.jpg"}, {"label": "রিপোর্ট", "sentence": "আমার রিপোর্ট এসেছে কি?", "img": "photos/hospital_11.jpg"}, {"label": "ওষুধের দোকান", "sentence": "ওষুধের দোকান কোথায়?", "img": "photos/hospital_12.jpg"}, {"label": "জ্বর মাপুন", "sentence": "আমার জ্বর মেপে দিন।", "img": "photos/hospital_13.jpg"}, {"label": "ব্যথার ওষুধ", "sentence": "আমাকে ব্যথার ওষুধ দিন।", "img": "photos/hospital_14.jpg"}, {"label": "বাসায় যাব", "sentence": "আমি এখন বাসায় যেতে চাই।", "img": "photos/hospital_15.jpg"}]}, {"id": "school", "label": "স্কুলে পড়াশোনা", "color": "#1d4ed8", "door": 4, "guide": "স্কুলে যা বলবেন, ছবিতে চাপ দিন।", "tiles": [{"label": "বাংলা বই", "sentence": "আমি বাংলা বই পড়তে চাই।", "img": "photos/school_00.jpg"}, {"label": "ইংরেজি বই", "sentence": "আমি ইংরেজি বই পড়তে চাই।", "img": "photos/school_01.jpg"}, {"label": "গণিত", "sentence": "আমি গণিত শিখতে চাই।", "img": "photos/school_02.jpg"}, {"label": "ছবি আঁকব", "sentence": "আমি ছবি আঁকতে চাই।", "img": "photos/school_03.jpg"}, {"label": "খেলার মাঠ", "sentence": "আমি খেলার মাঠে যাব।", "img": "photos/school_04.jpg"}, {"label": "বুঝিনি আবার", "sentence": "আমি বুঝিনি, আবার বুঝিয়ে দিন।", "img": "photos/school_05.jpg"}, {"label": "পরীক্ষা", "sentence": "আমার পরীক্ষা কবে?", "img": "photos/school_06.jpg"}, {"label": "ছুটি চাই", "sentence": "আমি আজ ছুটি চাই।", "img": "photos/school_07.jpg"}, {"label": "পানি খাব", "sentence": "আমি পানি খেতে চাই।", "img": "photos/school_08.jpg"}, {"label": "টিফিন", "sentence": "আমি টিফিন খেতে চাই।", "img": "photos/school_09.jpg"}, {"label": "বন্ধুর পাশে", "sentence": "আমি বন্ধুর পাশে বসতে চাই।", "img": "photos/school_10.jpg"}, {"label": "কলম নেই", "sentence": "আমার কলম নেই।", "img": "photos/school_11.jpg"}, {"label": "বই নেই", "sentence": "আমার বই নেই।", "img": "photos/school_12.jpg"}, {"label": "বাসায় যাব", "sentence": "আমি বাসায় যেতে চাই।", "img": "photos/school_13.jpg"}, {"label": "স্যারকে ডাকুন", "sentence": "স্যারকে ডেকে দিন।", "img": "photos/school_14.jpg"}, {"label": "ভালো লাগছে", "sentence": "আমার স্কুল ভালো লাগছে।", "img": "photos/school_15.jpg"}]}, {"id": "work", "label": "কাজ ও পেশা", "color": "#334155", "door": 1, "guide": "কাজের কথা বলতে ছবিতে চাপ দিন।", "tiles": [{"label": "কাজ চাই", "sentence": "আমি কাজ করতে চাই।", "img": "photos/work_00.jpg"}, {"label": "কৃষিকাজ", "sentence": "আমি কৃষিকাজ করতে চাই।", "img": "photos/work_01.jpg"}, {"label": "রিকশা চালাব", "sentence": "আমি রিকশা চালাতে চাই।", "img": "photos/work_02.jpg"}, {"label": "দোকান", "sentence": "আমি দোকানে কাজ করতে চাই।", "img": "photos/work_03.jpg"}, {"label": "রান্নার কাজ", "sentence": "আমি রান্নার কাজ করতে চাই।", "img": "photos/work_04.jpg"}, {"label": "সেলাই", "sentence": "আমি সেলাইয়ের কাজ করতে চাই।", "img": "photos/work_05.jpg"}, {"label": "কম্পিউটার", "sentence": "আমি কম্পিউটারে কাজ করতে চাই।", "img": "photos/work_06.jpg"}, {"label": "বেতন", "sentence": "আমার বেতন কত?", "img": "photos/work_07.jpg"}, {"label": "ছুটি", "sentence": "আমি ছুটি চাই।", "img": "photos/work_08.jpg"}, {"label": "কাজ শেষ", "sentence": "আমার কাজ শেষ হয়েছে।", "img": "photos/work_09.jpg"}, {"label": "সাহায্য লাগবে", "sentence": "কাজে আমার সাহায্য লাগবে।", "img": "photos/work_10.jpg"}, {"label": "ভারী জিনিস", "sentence": "এটা খুব ভারী, আমি তুলতে পারছি না।", "img": "photos/work_11.jpg"}, {"label": "সময় কত", "sentence": "কাজ কয়টায় শুরু হবে?", "img": "photos/work_12.jpg"}, {"label": "খাবার বিরতি", "sentence": "আমি খাবার বিরতি চাই।", "img": "photos/work_13.jpg"}, {"label": "বাসায় যাব", "sentence": "কাজ শেষে আমি বাসায় যাব।", "img": "photos/work_14.jpg"}, {"label": "ধন্যবাদ স্যার", "sentence": "ধন্যবাদ, স্যার।", "img": "photos/work_15.jpg"}]}, {"id": "play", "label": "খেলা ও আনন্দ", "color": "#15803d", "door": 0, "guide": "খেলতে বা আনন্দ করতে ছবিতে চাপ দিন।", "tiles": [{"label": "ক্রিকেট", "sentence": "আমি ক্রিকেট খেলতে চাই।", "img": "photos/play_00.jpg"}, {"label": "ফুটবল", "sentence": "আমি ফুটবল খেলতে চাই।", "img": "photos/play_01.jpg"}, {"label": "ব্যাডমিন্টন", "sentence": "আমি ব্যাডমিন্টন খেলতে চাই।", "img": "photos/play_02.jpg"}, {"label": "ক্যারাম", "sentence": "আমি ক্যারাম খেলতে চাই।", "img": "photos/play_03.jpg"}, {"label": "দাবা", "sentence": "আমি দাবা খেলতে চাই।", "img": "photos/play_04.jpg"}, {"label": "লুডু", "sentence": "আমি লুডু খেলতে চাই।", "img": "photos/play_05.jpg"}, {"label": "গান শুনব", "sentence": "আমি গান শুনতে চাই।", "img": "photos/play_06.jpg"}, {"label": "সিনেমা", "sentence": "আমি সিনেমা দেখতে চাই।", "img": "photos/play_07.jpg"}, {"label": "নদীতে সাঁতার", "sentence": "আমি সাঁতার কাটতে চাই।", "img": "photos/play_08.jpg"}, {"label": "ঘুড়ি", "sentence": "আমি ঘুড়ি ওড়াতে চাই।", "img": "photos/play_09.jpg"}, {"label": "মেলা", "sentence": "আমি মেলায় যেতে চাই।", "img": "photos/play_10.jpg"}, {"label": "বেড়াতে যাব", "sentence": "আমি বেড়াতে যেতে চাই।", "img": "photos/play_11.jpg"}, {"label": "ছবি তুলুন", "sentence": "আমার ছবি তুলে দিন।", "img": "photos/play_12.jpg"}, {"label": "জন্মদিন", "sentence": "আজ আমার জন্মদিন।", "img": "photos/play_13.jpg"}, {"label": "ঈদ মোবারক", "sentence": "ঈদ মোবারক!", "img": "photos/play_14.jpg"}, {"label": "হাসি খুশি", "sentence": "আমি খুব খুশি।", "img": "photos/play_15.jpg"}]}, {"id": "animals", "label": "পশু ও পাখি", "color": "#92400e", "door": 0, "guide": "পশু ও পাখি — ছবিতে চাপ দিন।", "tiles": [{"label": "গরু", "sentence": "আমি গরু দেখতে চাই।", "img": "photos/animals_00.jpg"}, {"label": "ছাগল", "sentence": "আমি ছাগল দেখতে চাই।", "img": "photos/animals_01.jpg"}, {"label": "মুরগি", "sentence": "আমি মুরগি দেখতে চাই।", "img": "photos/animals_02.jpg"}, {"label": "হাঁস", "sentence": "আমি হাঁস দেখতে চাই।", "img": "photos/animals_03.jpg"}, {"label": "কুকুর", "sentence": "আমি কুকুর দেখতে চাই।", "img": "photos/animals_04.jpg"}, {"label": "বিড়াল", "sentence": "আমি বিড়াল দেখতে চাই।", "img": "photos/animals_05.jpg"}, {"label": "ঘোড়া", "sentence": "আমি ঘোড়া দেখতে চাই।", "img": "photos/animals_06.jpg"}, {"label": "পাখি", "sentence": "আমি পাখি দেখতে চাই।", "img": "photos/animals_07.jpg"}, {"label": "কবুতর", "sentence": "আমি কবুতর দেখতে চাই।", "img": "photos/animals_08.jpg"}, {"label": "ময়না", "sentence": "আমি ময়না দেখতে চাই।", "img": "photos/animals_09.jpg"}, {"label": "টিয়া", "sentence": "আমি টিয়া দেখতে চাই।", "img": "photos/animals_10.jpg"}, {"label": "সাপ", "sentence": "আমি সাপ দেখতে চাই।", "img": "photos/animals_11.jpg"}, {"label": "বানর", "sentence": "আমি বানর দেখতে চাই।", "img": "photos/animals_12.jpg"}, {"label": "হাতি", "sentence": "আমি হাতি দেখতে চাই।", "img": "photos/animals_13.jpg"}, {"label": "বাঘ", "sentence": "আমি বাঘ দেখতে চাই।", "img": "photos/animals_14.jpg"}, {"label": "মৌমাছি", "sentence": "আমি মৌমাছি দেখতে চাই।", "img": "photos/animals_15.jpg"}]}, {"id": "vegetables", "label": "সবজির জাত", "color": "#16a34a", "door": 0, "guide": "সবজির জাত — ছবিতে চাপ দিন।", "tiles": [{"label": "আলু", "sentence": "আমি আলু কিনতে চাই।", "img": "photos/vegetables_00.jpg"}, {"label": "পেঁয়াজ", "sentence": "আমি পেঁয়াজ কিনতে চাই।", "img": "photos/vegetables_01.jpg"}, {"label": "টমেটো", "sentence": "আমি টমেটো কিনতে চাই।", "img": "photos/vegetables_02.jpg"}, {"label": "বেগুন", "sentence": "আমি বেগুন কিনতে চাই।", "img": "photos/vegetables_03.jpg"}, {"label": "লাউ", "sentence": "আমি লাউ কিনতে চাই।", "img": "photos/vegetables_04.jpg"}, {"label": "কুমড়া", "sentence": "আমি কুমড়া কিনতে চাই।", "img": "photos/vegetables_05.jpg"}, {"label": "ঢেঁড়স", "sentence": "আমি ঢেঁড়স কিনতে চাই।", "img": "photos/vegetables_06.jpg"}, {"label": "বরবটি", "sentence": "আমি বরবটি কিনতে চাই।", "img": "photos/vegetables_07.jpg"}, {"label": "শিম", "sentence": "আমি শিম কিনতে চাই।", "img": "photos/vegetables_08.jpg"}, {"label": "ফুলকপি", "sentence": "আমি ফুলকপি কিনতে চাই।", "img": "photos/vegetables_09.jpg"}, {"label": "বাঁধাকপি", "sentence": "আমি বাঁধাকপি কিনতে চাই।", "img": "photos/vegetables_10.jpg"}, {"label": "গাজর", "sentence": "আমি গাজর কিনতে চাই।", "img": "photos/vegetables_11.jpg"}, {"label": "শসা", "sentence": "আমি শসা কিনতে চাই।", "img": "photos/vegetables_12.jpg"}, {"label": "লেবু", "sentence": "আমি লেবু কিনতে চাই।", "img": "photos/vegetables_13.jpg"}, {"label": "ধনেপাতা", "sentence": "আমি ধনেপাতা কিনতে চাই।", "img": "photos/vegetables_14.jpg"}, {"label": "কাঁচামরিচ", "sentence": "আমি কাঁচামরিচ কিনতে চাই।", "img": "photos/vegetables_15.jpg"}]}, {"id": "fruits2", "label": "আরও ফল", "color": "#ea580c", "door": 0, "guide": "আরও ফল — ছবিতে চাপ দিন।", "tiles": [{"label": "আম", "sentence": "আমি আম খেতে চাই।", "img": "photos/fruits2_00.jpg"}, {"label": "কাঁঠাল", "sentence": "আমি কাঁঠাল খেতে চাই।", "img": "photos/fruits2_01.jpg"}, {"label": "লিচু", "sentence": "আমি লিচু খেতে চাই।", "img": "photos/fruits2_02.jpg"}, {"label": "কলা", "sentence": "আমি কলা খেতে চাই।", "img": "photos/fruits2_03.jpg"}, {"label": "আনারস", "sentence": "আমি আনারস খেতে চাই।", "img": "photos/fruits2_04.jpg"}, {"label": "তরমুজ", "sentence": "আমি তরমুজ খেতে চাই।", "img": "photos/fruits2_05.jpg"}, {"label": "পেয়ারা", "sentence": "আমি পেয়ারা খেতে চাই।", "img": "photos/fruits2_06.jpg"}, {"label": "পেঁপে", "sentence": "আমি পেঁপে খেতে চাই।", "img": "photos/fruits2_07.jpg"}, {"label": "কমলা", "sentence": "আমি কমলা খেতে চাই।", "img": "photos/fruits2_08.jpg"}, {"label": "আঙুর", "sentence": "আমি আঙুর খেতে চাই।", "img": "photos/fruits2_09.jpg"}, {"label": "আপেল", "sentence": "আমি আপেল খেতে চাই।", "img": "photos/fruits2_10.jpg"}, {"label": "খেজুর", "sentence": "আমি খেজুর খেতে চাই।", "img": "photos/fruits2_11.jpg"}, {"label": "নারকেল", "sentence": "আমি নারকেল খেতে চাই।", "img": "photos/fruits2_12.jpg"}, {"label": "জাম", "sentence": "আমি জাম খেতে চাই।", "img": "photos/fruits2_13.jpg"}, {"label": "বেল", "sentence": "আমি বেল খেতে চাই।", "img": "photos/fruits2_14.jpg"}, {"label": "আমড়া", "sentence": "আমি আমড়া খেতে চাই।", "img": "photos/fruits2_15.jpg"}]}, {"id": "meat", "label": "মাংসের জাত", "color": "#991b1b", "door": 0, "guide": "মাংসের জাত — ছবিতে চাপ দিন।", "tiles": [{"label": "মুরগির মাংস", "sentence": "আমি মুরগির মাংস খেতে চাই।", "img": "photos/meat_00.jpg"}, {"label": "গরুর মাংস", "sentence": "আমি গরুর মাংস খেতে চাই।", "img": "photos/meat_01.jpg"}, {"label": "খাসির মাংস", "sentence": "আমি খাসির মাংস খেতে চাই।", "img": "photos/meat_02.jpg"}, {"label": "হাঁসের মাংস", "sentence": "আমি হাঁসের মাংস খেতে চাই।", "img": "photos/meat_03.jpg"}, {"label": "কবুতরের মাংস", "sentence": "আমি কবুতরের মাংস খেতে চাই।", "img": "photos/meat_04.jpg"}, {"label": "কলিজা", "sentence": "আমি কলিজা খেতে চাই।", "img": "photos/meat_05.jpg"}, {"label": "মগজ", "sentence": "আমি মগজ খেতে চাই।", "img": "photos/meat_06.jpg"}, {"label": "পায়া", "sentence": "আমি পায়া খেতে চাই।", "img": "photos/meat_07.jpg"}, {"label": "কিমা", "sentence": "আমি কিমা খেতে চাই।", "img": "photos/meat_08.jpg"}, {"label": "কাবাব", "sentence": "আমি কাবাব খেতে চাই।", "img": "photos/meat_09.jpg"}, {"label": "টিক্কা", "sentence": "আমি টিক্কা খেতে চাই।", "img": "photos/meat_10.jpg"}, {"label": "গ্রিল চিকেন", "sentence": "আমি গ্রিল চিকেন খেতে চাই।", "img": "photos/meat_11.jpg"}, {"label": "চিকেন ফ্রাই", "sentence": "আমি চিকেন ফ্রাই খেতে চাই।", "img": "photos/meat_12.jpg"}, {"label": "ডিম ভাজি", "sentence": "আমি ডিম ভাজি খেতে চাই।", "img": "photos/meat_13.jpg"}, {"label": "ডিমের তরকারি", "sentence": "আমি ডিমের তরকারি খেতে চাই।", "img": "photos/meat_14.jpg"}, {"label": "মাংসের ঝোল", "sentence": "আমি মাংসের ঝোল খেতে চাই।", "img": "photos/meat_15.jpg"}]}, {"id": "snacks2", "label": "নাস্তা ও ভাজাপোড়া", "color": "#b45309", "door": 0, "guide": "নাস্তা ও ভাজাপোড়া — ছবিতে চাপ দিন।", "tiles": [{"label": "সিঙ্গারা", "sentence": "আমি সিঙ্গারা খেতে চাই।", "img": "photos/snacks2_00.jpg"}, {"label": "সমুচা", "sentence": "আমি সমুচা খেতে চাই।", "img": "photos/snacks2_01.jpg"}, {"label": "পেঁয়াজু", "sentence": "আমি পেঁয়াজু খেতে চাই।", "img": "photos/snacks2_02.jpg"}, {"label": "আলুর চপ", "sentence": "আমি আলুর চপ খেতে চাই।", "img": "photos/snacks2_03.jpg"}, {"label": "বেগুনি", "sentence": "আমি বেগুনি খেতে চাই।", "img": "photos/snacks2_04.jpg"}, {"label": "ফুচকা", "sentence": "আমি ফুচকা খেতে চাই।", "img": "photos/snacks2_05.jpg"}, {"label": "চটপটি", "sentence": "আমি চটপটি খেতে চাই।", "img": "photos/snacks2_06.jpg"}, {"label": "ঝালমুড়ি", "sentence": "আমি ঝালমুড়ি খেতে চাই।", "img": "photos/snacks2_07.jpg"}, {"label": "চানাচুর", "sentence": "আমি চানাচুর খেতে চাই।", "img": "photos/snacks2_08.jpg"}, {"label": "বাদাম", "sentence": "আমি বাদাম খেতে চাই।", "img": "photos/snacks2_09.jpg"}, {"label": "পপকর্ন", "sentence": "আমি পপকর্ন খেতে চাই।", "img": "photos/snacks2_10.jpg"}, {"label": "বিস্কুট", "sentence": "আমি বিস্কুট খেতে চাই।", "img": "photos/snacks2_11.jpg"}, {"label": "কেক", "sentence": "আমি কেক খেতে চাই।", "img": "photos/snacks2_12.jpg"}, {"label": "পাউরুটি", "sentence": "আমি পাউরুটি খেতে চাই।", "img": "photos/snacks2_13.jpg"}, {"label": "নুডলস", "sentence": "আমি নুডলস খেতে চাই।", "img": "photos/snacks2_14.jpg"}, {"label": "পাস্তা", "sentence": "আমি পাস্তা খেতে চাই।", "img": "photos/snacks2_15.jpg"}]}, {"id": "drinks", "label": "পানীয়", "color": "#0284c7", "door": 0, "guide": "পানীয় — ছবিতে চাপ দিন।", "tiles": [{"label": "পানি", "sentence": "আমি পানি খেতে চাই।", "img": "photos/drinks_00.jpg"}, {"label": "চা", "sentence": "আমি চা খেতে চাই।", "img": "photos/drinks_01.jpg"}, {"label": "কফি", "sentence": "আমি কফি খেতে চাই।", "img": "photos/drinks_02.jpg"}, {"label": "দুধ", "sentence": "আমি দুধ খেতে চাই।", "img": "photos/drinks_03.jpg"}, {"label": "ডাবের পানি", "sentence": "আমি ডাবের পানি খেতে চাই।", "img": "photos/drinks_04.jpg"}, {"label": "শরবত", "sentence": "আমি শরবত খেতে চাই।", "img": "photos/drinks_05.jpg"}, {"label": "লাচ্ছি", "sentence": "আমি লাচ্ছি খেতে চাই।", "img": "photos/drinks_06.jpg"}, {"label": "মাঠা", "sentence": "আমি মাঠা খেতে চাই।", "img": "photos/drinks_07.jpg"}, {"label": "আখের রস", "sentence": "আমি আখের রস খেতে চাই।", "img": "photos/drinks_08.jpg"}, {"label": "কমলার রস", "sentence": "আমি কমলার রস খেতে চাই।", "img": "photos/drinks_09.jpg"}, {"label": "আমের রস", "sentence": "আমি আমের রস খেতে চাই।", "img": "photos/drinks_10.jpg"}, {"label": "কোল্ড ড্রিংক", "sentence": "আমি কোল্ড ড্রিংক খেতে চাই।", "img": "photos/drinks_11.jpg"}, {"label": "স্যালাইন পানি", "sentence": "আমি স্যালাইন পানি খেতে চাই।", "img": "photos/drinks_12.jpg"}, {"label": "গরম পানি", "sentence": "আমি গরম পানি খেতে চাই।", "img": "photos/drinks_13.jpg"}, {"label": "ঠান্ডা পানি", "sentence": "আমি ঠান্ডা পানি খেতে চাই।", "img": "photos/drinks_14.jpg"}, {"label": "বরফ", "sentence": "আমি বরফ খেতে চাই।", "img": "photos/drinks_15.jpg"}]}, {"id": "kitchen", "label": "রান্নাঘর", "color": "#7c2d12", "door": 0, "guide": "রান্নাঘর — ছবিতে চাপ দিন।", "tiles": [{"label": "চুলা", "sentence": "আমার চুলা লাগবে।", "img": "photos/kitchen_00.jpg"}, {"label": "হাঁড়ি", "sentence": "আমার হাঁড়ি লাগবে।", "img": "photos/kitchen_01.jpg"}, {"label": "কড়াই", "sentence": "আমার কড়াই লাগবে।", "img": "photos/kitchen_02.jpg"}, {"label": "থালা", "sentence": "আমার থালা লাগবে।", "img": "photos/kitchen_03.jpg"}, {"label": "বাটি", "sentence": "আমার বাটি লাগবে।", "img": "photos/kitchen_04.jpg"}, {"label": "গ্লাস", "sentence": "আমার গ্লাস লাগবে।", "img": "photos/kitchen_05.jpg"}, {"label": "চামচ", "sentence": "আমার চামচ লাগবে।", "img": "photos/kitchen_06.jpg"}, {"label": "ছুরি", "sentence": "আমার ছুরি লাগবে।", "img": "photos/kitchen_07.jpg"}, {"label": "কাটিং বোর্ড", "sentence": "আমার কাটিং বোর্ড লাগবে।", "img": "photos/kitchen_08.jpg"}, {"label": "ফ্রিজ", "sentence": "আমার ফ্রিজ লাগবে।", "img": "photos/kitchen_09.jpg"}, {"label": "রাইস কুকার", "sentence": "আমার রাইস কুকার লাগবে।", "img": "photos/kitchen_10.jpg"}, {"label": "ব্লেন্ডার", "sentence": "আমার ব্লেন্ডার লাগবে।", "img": "photos/kitchen_11.jpg"}, {"label": "কেটলি", "sentence": "আমার কেটলি লাগবে।", "img": "photos/kitchen_12.jpg"}, {"label": "মগ", "sentence": "আমার মগ লাগবে।", "img": "photos/kitchen_13.jpg"}, {"label": "ঝুড়ি", "sentence": "আমার ঝুড়ি লাগবে।", "img": "photos/kitchen_14.jpg"}, {"label": "গ্যাসের সিলিন্ডার", "sentence": "আমার গ্যাসের সিলিন্ডার লাগবে।", "img": "photos/kitchen_15.jpg"}]}, {"id": "household", "label": "ঘরের জিনিস", "color": "#475569", "door": 0, "guide": "ঘরের জিনিস — ছবিতে চাপ দিন।", "tiles": [{"label": "বিছানা", "sentence": "আমার বিছানা লাগবে।", "img": "photos/household_00.jpg"}, {"label": "বালিশ", "sentence": "আমার বালিশ লাগবে।", "img": "photos/household_01.jpg"}, {"label": "কম্বল", "sentence": "আমার কম্বল লাগবে।", "img": "photos/household_02.jpg"}, {"label": "চেয়ার", "sentence": "আমার চেয়ার লাগবে।", "img": "photos/household_03.jpg"}, {"label": "টেবিল", "sentence": "আমার টেবিল লাগবে।", "img": "photos/household_04.jpg"}, {"label": "আলমারি", "sentence": "আমার আলমারি লাগবে।", "img": "photos/household_05.jpg"}, {"label": "আয়না", "sentence": "আমার আয়না লাগবে।", "img": "photos/household_06.jpg"}, {"label": "ফ্যান", "sentence": "আমার ফ্যান লাগবে।", "img": "photos/household_07.jpg"}, {"label": "বাতি", "sentence": "আমার বাতি লাগবে।", "img": "photos/household_08.jpg"}, {"label": "ঘড়ি", "sentence": "আমার ঘড়ি লাগবে।", "img": "photos/household_09.jpg"}, {"label": "ঝাড়ু", "sentence": "আমার ঝাড়ু লাগবে।", "img": "photos/household_10.jpg"}, {"label": "বালতি", "sentence": "আমার বালতি লাগবে।", "img": "photos/household_11.jpg"}, {"label": "মগ", "sentence": "আমার মগ লাগবে।", "img": "photos/household_12.jpg"}, {"label": "তোয়ালে", "sentence": "আমার তোয়ালে লাগবে।", "img": "photos/household_13.jpg"}, {"label": "সাবান", "sentence": "আমার সাবান লাগবে।", "img": "photos/household_14.jpg"}, {"label": "শ্যাম্পু", "sentence": "আমার শ্যাম্পু লাগবে।", "img": "photos/household_15.jpg"}]}, {"id": "tech", "label": "ফোন ও প্রযুক্তি", "color": "#1e40af", "door": 0, "guide": "ফোন ও প্রযুক্তি — ছবিতে চাপ দিন।", "tiles": [{"label": "মোবাইল ফোন", "sentence": "আমার মোবাইল ফোন লাগবে।", "img": "photos/tech_00.jpg"}, {"label": "চার্জার", "sentence": "আমার চার্জার লাগবে।", "img": "photos/tech_01.jpg"}, {"label": "হেডফোন", "sentence": "আমার হেডফোন লাগবে।", "img": "photos/tech_02.jpg"}, {"label": "টিভি", "sentence": "আমার টিভি লাগবে।", "img": "photos/tech_03.jpg"}, {"label": "ল্যাপটপ", "sentence": "আমার ল্যাপটপ লাগবে।", "img": "photos/tech_04.jpg"}, {"label": "কম্পিউটার", "sentence": "আমার কম্পিউটার লাগবে।", "img": "photos/tech_05.jpg"}, {"label": "ক্যামেরা", "sentence": "আমার ক্যামেরা লাগবে।", "img": "photos/tech_06.jpg"}, {"label": "ইন্টারনেট", "sentence": "আমার ইন্টারনেট লাগবে।", "img": "photos/tech_07.jpg"}, {"label": "ব্যাটারি", "sentence": "আমার ব্যাটারি লাগবে।", "img": "photos/tech_08.jpg"}, {"label": "পাওয়ার ব্যাংক", "sentence": "আমার পাওয়ার ব্যাংক লাগবে।", "img": "photos/tech_09.jpg"}, {"label": "সিম কার্ড", "sentence": "আমার সিম কার্ড লাগবে।", "img": "photos/tech_10.jpg"}, {"label": "মেমোরি কার্ড", "sentence": "আমার মেমোরি কার্ড লাগবে।", "img": "photos/tech_11.jpg"}, {"label": "প্রিন্টার", "sentence": "আমার প্রিন্টার লাগবে।", "img": "photos/tech_12.jpg"}, {"label": "রেডিও", "sentence": "আমার রেডিও লাগবে।", "img": "photos/tech_13.jpg"}, {"label": "টর্চলাইট", "sentence": "আমার টর্চলাইট লাগবে।", "img": "photos/tech_14.jpg"}, {"label": "ঘড়ি", "sentence": "আমার ঘড়ি লাগবে।", "img": "photos/tech_15.jpg"}]}, {"id": "professions", "label": "পেশার মানুষ", "color": "#334155", "door": 0, "guide": "পেশার মানুষ — ছবিতে চাপ দিন।", "tiles": [{"label": "ডাক্তার", "sentence": "আমি ডাক্তারের সঙ্গে কথা বলতে চাই।", "img": "photos/professions_00.jpg"}, {"label": "নার্স", "sentence": "আমি নার্সের সঙ্গে কথা বলতে চাই।", "img": "photos/professions_01.jpg"}, {"label": "শিক্ষক", "sentence": "আমি শিক্ষকের সঙ্গে কথা বলতে চাই।", "img": "photos/professions_02.jpg"}, {"label": "পুলিশ", "sentence": "আমি পুলিশের সঙ্গে কথা বলতে চাই।", "img": "photos/professions_03.jpg"}, {"label": "কৃষক", "sentence": "আমি কৃষকের সঙ্গে কথা বলতে চাই।", "img": "photos/professions_04.jpg"}, {"label": "জেলে", "sentence": "আমি জেলের সঙ্গে কথা বলতে চাই।", "img": "photos/professions_05.jpg"}, {"label": "রিকশাচালক", "sentence": "আমি রিকশাচালকের সঙ্গে কথা বলতে চাই।", "img": "photos/professions_06.jpg"}, {"label": "ড্রাইভার", "sentence": "আমি ড্রাইভারের সঙ্গে কথা বলতে চাই।", "img": "photos/professions_07.jpg"}, {"label": "দোকানদার", "sentence": "আমি দোকানদারের সঙ্গে কথা বলতে চাই।", "img": "photos/professions_08.jpg"}, {"label": "দর্জি", "sentence": "আমি দর্জির সঙ্গে কথা বলতে চাই।", "img": "photos/professions_09.jpg"}, {"label": "মিস্ত্রি", "sentence": "আমি মিস্ত্রির সঙ্গে কথা বলতে চাই।", "img": "photos/professions_10.jpg"}, {"label": "ইঞ্জিনিয়ার", "sentence": "আমি ইঞ্জিনিয়ারের সঙ্গে কথা বলতে চাই।", "img": "photos/professions_11.jpg"}, {"label": "উকিল", "sentence": "আমি উকিলের সঙ্গে কথা বলতে চাই।", "img": "photos/professions_12.jpg"}, {"label": "ইমাম", "sentence": "আমি ইমামের সঙ্গে কথা বলতে চাই।", "img": "photos/professions_13.jpg"}, {"label": "সাংবাদিক", "sentence": "আমি সাংবাদিকের সঙ্গে কথা বলতে চাই।", "img": "photos/professions_14.jpg"}, {"label": "খেলোয়াড়", "sentence": "আমি খেলোয়াড়ের সঙ্গে কথা বলতে চাই।", "img": "photos/professions_15.jpg"}]}, {"id": "places", "label": "জায়গা ও শহর", "color": "#0f766e", "door": 0, "guide": "জায়গা ও শহর — ছবিতে চাপ দিন।", "tiles": [{"label": "ঢাকা", "sentence": "আমি ঢাকায় যেতে চাই।", "img": "photos/places_00.jpg"}, {"label": "সিলেট", "sentence": "আমি সিলেটে যেতে চাই।", "img": "photos/places_01.jpg"}, {"label": "চট্টগ্রাম", "sentence": "আমি চট্টগ্রামে যেতে চাই।", "img": "photos/places_02.jpg"}, {"label": "গ্রাম", "sentence": "আমি গ্রামে যেতে চাই।", "img": "photos/places_03.jpg"}, {"label": "শহর", "sentence": "আমি শহরে যেতে চাই।", "img": "photos/places_04.jpg"}, {"label": "বাজার", "sentence": "আমি বাজারে যেতে চাই।", "img": "photos/places_05.jpg"}, {"label": "মসজিদ", "sentence": "আমি মসজিদে যেতে চাই।", "img": "photos/places_06.jpg"}, {"label": "মন্দির", "sentence": "আমি মন্দিরে যেতে চাই।", "img": "photos/places_07.jpg"}, {"label": "স্কুল", "sentence": "আমি স্কুলে যেতে চাই।", "img": "photos/places_08.jpg"}, {"label": "কলেজ", "sentence": "আমি কলেজে যেতে চাই।", "img": "photos/places_09.jpg"}, {"label": "বিশ্ববিদ্যালয়", "sentence": "আমি বিশ্ববিদ্যালয়ে যেতে চাই।", "img": "photos/places_10.jpg"}, {"label": "হাসপাতাল", "sentence": "আমি হাসপাতালে যেতে চাই।", "img": "photos/places_11.jpg"}, {"label": "ব্যাংক", "sentence": "আমি ব্যাংকে যেতে চাই।", "img": "photos/places_12.jpg"}, {"label": "পোস্ট অফিস", "sentence": "আমি পোস্ট অফিসে যেতে চাই।", "img": "photos/places_13.jpg"}, {"label": "রেলস্টেশন", "sentence": "আমি রেলস্টেশনে যেতে চাই।", "img": "photos/places_14.jpg"}, {"label": "বিমানবন্দর", "sentence": "আমি বিমানবন্দরে যেতে চাই।", "img": "photos/places_15.jpg"}]}, {"id": "nature", "label": "প্রকৃতি ও ঋতু", "color": "#15803d", "door": 0, "guide": "প্রকৃতি ও ঋতু — ছবিতে চাপ দিন।", "tiles": [{"label": "নদী", "sentence": "আমি নদী দেখতে চাই।", "img": "photos/nature_00.jpg"}, {"label": "সমুদ্র", "sentence": "আমি সমুদ্র দেখতে চাই।", "img": "photos/nature_01.jpg"}, {"label": "পাহাড়", "sentence": "আমি পাহাড় দেখতে চাই।", "img": "photos/nature_02.jpg"}, {"label": "বন", "sentence": "আমি বন দেখতে চাই।", "img": "photos/nature_03.jpg"}, {"label": "ধানক্ষেত", "sentence": "আমি ধানক্ষেত দেখতে চাই।", "img": "photos/nature_04.jpg"}, {"label": "চা বাগান", "sentence": "আমি চা বাগান দেখতে চাই।", "img": "photos/nature_05.jpg"}, {"label": "ফুল", "sentence": "আমি ফুল দেখতে চাই।", "img": "photos/nature_06.jpg"}, {"label": "গাছ", "sentence": "আমি গাছ দেখতে চাই।", "img": "photos/nature_07.jpg"}, {"label": "বৃষ্টি", "sentence": "আমি বৃষ্টি দেখতে চাই।", "img": "photos/nature_08.jpg"}, {"label": "রোদ", "sentence": "আমি রোদ দেখতে চাই।", "img": "photos/nature_09.jpg"}, {"label": "মেঘ", "sentence": "আমি মেঘ দেখতে চাই।", "img": "photos/nature_10.jpg"}, {"label": "বন্যা", "sentence": "আমি বন্যা দেখতে চাই।", "img": "photos/nature_11.jpg"}, {"label": "ঝড়", "sentence": "আমি ঝড় দেখতে চাই।", "img": "photos/nature_12.jpg"}, {"label": "শীত", "sentence": "আমি শীত দেখতে চাই।", "img": "photos/nature_13.jpg"}, {"label": "গরম", "sentence": "আমি গরম দেখতে চাই।", "img": "photos/nature_14.jpg"}, {"label": "চাঁদ", "sentence": "আমি চাঁদ দেখতে চাই।", "img": "photos/nature_15.jpg"}]}, {"id": "religion", "label": "ধর্ম ও ইবাদত", "color": "#065f46", "door": 0, "guide": "ধর্ম ও ইবাদত — ছবিতে চাপ দিন।", "tiles": [{"label": "নামাজ", "sentence": "আমি নামাজ পড়তে চাই।", "img": "photos/religion_00.jpg"}, {"label": "মসজিদ", "sentence": "আমি মসজিদে যেতে চাই।", "img": "photos/religion_01.jpg"}, {"label": "কুরআন", "sentence": "আমি কুরআন পড়তে চাই।", "img": "photos/religion_02.jpg"}, {"label": "দোয়া", "sentence": "আমি দোয়া করতে চাই।", "img": "photos/religion_03.jpg"}, {"label": "রোজা", "sentence": "আমি রোজা রাখতে চাই।", "img": "photos/religion_04.jpg"}, {"label": "ঈদ", "sentence": "ঈদ মোবারক!", "img": "photos/religion_05.jpg"}, {"label": "হজ", "sentence": "আমি হজ করতে চাই।", "img": "photos/religion_06.jpg"}, {"label": "জুমার নামাজ", "sentence": "আমি জুমার নামাজ পড়তে চাই।", "img": "photos/religion_07.jpg"}, {"label": "আজান", "sentence": "আজান হচ্ছে, নামাজের সময় হয়েছে।", "img": "photos/religion_08.jpg"}, {"label": "তসবি", "sentence": "আমি তসবি পড়তে চাই।", "img": "photos/religion_09.jpg"}, {"label": "টুপি", "sentence": "আমি টুপি পরতে চাই।", "img": "photos/religion_10.jpg"}, {"label": "জায়নামাজ", "sentence": "আমি জায়নামাজ চাই।", "img": "photos/religion_11.jpg"}, {"label": "মিলাদ", "sentence": "আমি মিলাদে যেতে চাই।", "img": "photos/religion_12.jpg"}, {"label": "জানাজা", "sentence": "আমি জানাজায় যেতে চাই।", "img": "photos/religion_13.jpg"}, {"label": "সদকা", "sentence": "আমি সদকা দিতে চাই।", "img": "photos/religion_14.jpg"}, {"label": "যাকাত", "sentence": "আমি যাকাত দিতে চাই।", "img": "photos/religion_15.jpg"}]}, {"id": "body2", "label": "শরীরের অংশ", "color": "#be123c", "door": 0, "guide": "শরীরের অংশ — ছবিতে চাপ দিন।", "tiles": [{"label": "মাথা", "sentence": "আমার মাথা ব্যথা করছে।", "img": "photos/body2_00.jpg"}, {"label": "চোখ", "sentence": "আমার চোখ ব্যথা করছে।", "img": "photos/body2_01.jpg"}, {"label": "কান", "sentence": "আমার কান ব্যথা করছে।", "img": "photos/body2_02.jpg"}, {"label": "নাক", "sentence": "আমার নাক ব্যথা করছে।", "img": "photos/body2_03.jpg"}, {"label": "মুখ", "sentence": "আমার মুখ ব্যথা করছে।", "img": "photos/body2_04.jpg"}, {"label": "দাঁত", "sentence": "আমার দাঁত ব্যথা করছে।", "img": "photos/body2_05.jpg"}, {"label": "গলা", "sentence": "আমার গলা ব্যথা করছে।", "img": "photos/body2_06.jpg"}, {"label": "বুক", "sentence": "আমার বুক ব্যথা করছে।", "img": "photos/body2_07.jpg"}, {"label": "পেট", "sentence": "আমার পেট ব্যথা করছে।", "img": "photos/body2_08.jpg"}, {"label": "পিঠ", "sentence": "আমার পিঠ ব্যথা করছে।", "img": "photos/body2_09.jpg"}, {"label": "হাত", "sentence": "আমার হাত ব্যথা করছে।", "img": "photos/body2_10.jpg"}, {"label": "আঙুল", "sentence": "আমার আঙুল ব্যথা করছে।", "img": "photos/body2_11.jpg"}, {"label": "পা", "sentence": "আমার পা ব্যথা করছে।", "img": "photos/body2_12.jpg"}, {"label": "হাঁটু", "sentence": "আমার হাঁটু ব্যথা করছে।", "img": "photos/body2_13.jpg"}, {"label": "কাঁধ", "sentence": "আমার কাঁধ ব্যথা করছে।", "img": "photos/body2_14.jpg"}, {"label": "চুল", "sentence": "আমার চুল ব্যথা করছে।", "img": "photos/body2_15.jpg"}]}, {"id": "colors", "label": "রং ও আকার", "color": "#7c3aed", "door": 0, "guide": "রং ও আকার — ছবিতে চাপ দিন।", "tiles": [{"label": "লাল", "sentence": "আমি লাল রঙেরটা চাই।", "img": "photos/colors_00.jpg"}, {"label": "সবুজ", "sentence": "আমি সবুজ রঙেরটা চাই।", "img": "photos/colors_01.jpg"}, {"label": "নীল", "sentence": "আমি নীল রঙেরটা চাই।", "img": "photos/colors_02.jpg"}, {"label": "হলুদ", "sentence": "আমি হলুদ রঙেরটা চাই।", "img": "photos/colors_03.jpg"}, {"label": "সাদা", "sentence": "আমি সাদা রঙেরটা চাই।", "img": "photos/colors_04.jpg"}, {"label": "কালো", "sentence": "আমি কালো রঙেরটা চাই।", "img": "photos/colors_05.jpg"}, {"label": "গোলাপি", "sentence": "আমি গোলাপি রঙেরটা চাই।", "img": "photos/colors_06.jpg"}, {"label": "কমলা রং", "sentence": "আমি কমলা রঙেরটা চাই।", "img": "photos/colors_07.jpg"}, {"label": "বড়", "sentence": "আমি বড়টা চাই।", "img": "photos/colors_08.jpg"}, {"label": "ছোট", "sentence": "আমি ছোটটা চাই।", "img": "photos/colors_09.jpg"}, {"label": "লম্বা", "sentence": "আমি লম্বাটা চাই।", "img": "photos/colors_10.jpg"}, {"label": "খাটো", "sentence": "আমি খাটোটা চাই।", "img": "photos/colors_11.jpg"}, {"label": "মোটা", "sentence": "আমি মোটাটা চাই।", "img": "photos/colors_12.jpg"}, {"label": "চিকন", "sentence": "আমি চিকনটা চাই।", "img": "photos/colors_13.jpg"}, {"label": "নতুন", "sentence": "আমি নতুনটা চাই।", "img": "photos/colors_14.jpg"}, {"label": "পুরনো", "sentence": "আমি পুরনোটা চাই।", "img": "photos/colors_15.jpg"}]}, {"id": "daily2", "label": "প্রতিদিনের কাজ", "color": "#0369a1", "door": 0, "guide": "প্রতিদিনের কাজ — ছবিতে চাপ দিন।", "tiles": [{"label": "ঘুম থেকে ওঠা", "sentence": "আমি ঘুম থেকে উঠতে চাই।", "img": "photos/daily2_00.jpg"}, {"label": "দাঁত মাজা", "sentence": "আমি দাঁত মাজতে চাই।", "img": "photos/daily2_01.jpg"}, {"label": "গোসল করা", "sentence": "আমি গোসল করতে চাই।", "img": "photos/daily2_02.jpg"}, {"label": "কাপড় পরা", "sentence": "আমি কাপড় পরতে চাই।", "img": "photos/daily2_03.jpg"}, {"label": "নাস্তা করা", "sentence": "আমি নাস্তা করতে চাই।", "img": "photos/daily2_04.jpg"}, {"label": "স্কুলে যাওয়া", "sentence": "আমি স্কুলে যেতে চাই।", "img": "photos/daily2_05.jpg"}, {"label": "কাজ করা", "sentence": "আমি কাজ করতে চাই।", "img": "photos/daily2_06.jpg"}, {"label": "রান্না করা", "sentence": "আমি রান্না করতে চাই।", "img": "photos/daily2_07.jpg"}, {"label": "কাপড় ধোয়া", "sentence": "আমি কাপড় ধুতে চাই।", "img": "photos/daily2_08.jpg"}, {"label": "ঘর পরিষ্কার", "sentence": "আমি ঘর পরিষ্কার করতে চাই।", "img": "photos/daily2_09.jpg"}, {"label": "বাজার করা", "sentence": "আমি বাজার করতে চাই।", "img": "photos/daily2_10.jpg"}, {"label": "খেলা করা", "sentence": "আমি খেলতে চাই।", "img": "photos/daily2_11.jpg"}, {"label": "বই পড়া", "sentence": "আমি বই পড়তে চাই।", "img": "photos/daily2_12.jpg"}, {"label": "টিভি দেখা", "sentence": "আমি টিভি দেখতে চাই।", "img": "photos/daily2_13.jpg"}, {"label": "ঘুমানো", "sentence": "আমি ঘুমাতে চাই।", "img": "photos/daily2_14.jpg"}, {"label": "হাঁটা", "sentence": "আমি হাঁটতে চাই।", "img": "photos/daily2_15.jpg"}]}, {"id": "clothes2", "label": "আরও পোশাক", "color": "#9d174d", "door": 0, "guide": "আরও পোশাক — ছবিতে চাপ দিন।", "tiles": [{"label": "শাড়ি", "sentence": "আমি শাড়ি চাই।", "img": "photos/clothes2_00.jpg"}, {"label": "পাঞ্জাবি", "sentence": "আমি পাঞ্জাবি চাই।", "img": "photos/clothes2_01.jpg"}, {"label": "লুঙ্গি", "sentence": "আমি লুঙ্গি চাই।", "img": "photos/clothes2_02.jpg"}, {"label": "শার্ট", "sentence": "আমি শার্ট চাই।", "img": "photos/clothes2_03.jpg"}, {"label": "প্যান্ট", "sentence": "আমি প্যান্ট চাই।", "img": "photos/clothes2_04.jpg"}, {"label": "সালোয়ার কামিজ", "sentence": "আমি সালোয়ার কামিজ চাই।", "img": "photos/clothes2_05.jpg"}, {"label": "হিজাব", "sentence": "আমি হিজাব চাই।", "img": "photos/clothes2_06.jpg"}, {"label": "বোরকা", "sentence": "আমি বোরকা চাই।", "img": "photos/clothes2_07.jpg"}, {"label": "টুপি", "sentence": "আমি টুপি চাই।", "img": "photos/clothes2_08.jpg"}, {"label": "জুতা", "sentence": "আমি জুতা চাই।", "img": "photos/clothes2_09.jpg"}, {"label": "স্যান্ডেল", "sentence": "আমি স্যান্ডেল চাই।", "img": "photos/clothes2_10.jpg"}, {"label": "মোজা", "sentence": "আমি মোজা চাই।", "img": "photos/clothes2_11.jpg"}, {"label": "চশমা", "sentence": "আমি চশমা চাই।", "img": "photos/clothes2_12.jpg"}, {"label": "ঘড়ি", "sentence": "আমি ঘড়ি চাই।", "img": "photos/clothes2_13.jpg"}, {"label": "ব্যাগ", "sentence": "আমি ব্যাগ চাই।", "img": "photos/clothes2_14.jpg"}, {"label": "গামছা", "sentence": "আমি গামছা চাই।", "img": "photos/clothes2_15.jpg"}]}, {"id": "subjects", "label": "পড়ার বিষয়", "color": "#1d4ed8", "door": 0, "guide": "পড়ার বিষয় — ছবিতে চাপ দিন।", "tiles": [{"label": "বাংলা", "sentence": "আমি বাংলা শিখতে চাই।", "img": "photos/subjects_00.jpg"}, {"label": "ইংরেজি", "sentence": "আমি ইংরেজি শিখতে চাই।", "img": "photos/subjects_01.jpg"}, {"label": "গণিত", "sentence": "আমি গণিত শিখতে চাই।", "img": "photos/subjects_02.jpg"}, {"label": "বিজ্ঞান", "sentence": "আমি বিজ্ঞান শিখতে চাই।", "img": "photos/subjects_03.jpg"}, {"label": "ইতিহাস", "sentence": "আমি ইতিহাস শিখতে চাই।", "img": "photos/subjects_04.jpg"}, {"label": "ভূগোল", "sentence": "আমি ভূগোল শিখতে চাই।", "img": "photos/subjects_05.jpg"}, {"label": "ধর্ম শিক্ষা", "sentence": "আমি ধর্ম শিক্ষা শিখতে চাই।", "img": "photos/subjects_06.jpg"}, {"label": "কম্পিউটার শিক্ষা", "sentence": "আমি কম্পিউটার শিক্ষা শিখতে চাই।", "img": "photos/subjects_07.jpg"}, {"label": "ছবি আঁকা", "sentence": "আমি ছবি আঁকা শিখতে চাই।", "img": "photos/subjects_08.jpg"}, {"label": "গান শেখা", "sentence": "আমি গান শেখা শিখতে চাই।", "img": "photos/subjects_09.jpg"}, {"label": "খেলাধুলা", "sentence": "আমি খেলাধুলা শিখতে চাই।", "img": "photos/subjects_10.jpg"}, {"label": "পরীক্ষা", "sentence": "আমার পরীক্ষা আছে।", "img": "photos/subjects_11.jpg"}, {"label": "হোমওয়ার্ক", "sentence": "আমি হোমওয়ার্ক করতে চাই।", "img": "photos/subjects_12.jpg"}, {"label": "ক্লাস", "sentence": "আমি ক্লাসে যেতে চাই।", "img": "photos/subjects_13.jpg"}, {"label": "লাইব্রেরি", "sentence": "আমি লাইব্রেরিতে যেতে চাই।", "img": "photos/subjects_14.jpg"}, {"label": "বৃত্তি", "sentence": "আমি বৃত্তি পেতে চাই।", "img": "photos/subjects_15.jpg"}]}, {"id": "sports2", "label": "আরও খেলা", "color": "#15803d", "door": 0, "guide": "আরও খেলা — ছবিতে চাপ দিন।", "tiles": [{"label": "ক্রিকেট", "sentence": "আমি ক্রিকেট খেলতে চাই।", "img": "photos/sports2_00.jpg"}, {"label": "ফুটবল", "sentence": "আমি ফুটবল খেলতে চাই।", "img": "photos/sports2_01.jpg"}, {"label": "ব্যাডমিন্টন", "sentence": "আমি ব্যাডমিন্টন খেলতে চাই।", "img": "photos/sports2_02.jpg"}, {"label": "টেবিল টেনিস", "sentence": "আমি টেবিল টেনিস খেলতে চাই।", "img": "photos/sports2_03.jpg"}, {"label": "ক্যারাম", "sentence": "আমি ক্যারাম খেলতে চাই।", "img": "photos/sports2_04.jpg"}, {"label": "দাবা", "sentence": "আমি দাবা খেলতে চাই।", "img": "photos/sports2_05.jpg"}, {"label": "লুডু", "sentence": "আমি লুডু খেলতে চাই।", "img": "photos/sports2_06.jpg"}, {"label": "সাঁতার", "sentence": "আমি সাঁতার কাটতে চাই।", "img": "photos/sports2_07.jpg"}, {"label": "দৌড়", "sentence": "আমি দৌড়াতে চাই।", "img": "photos/sports2_08.jpg"}, {"label": "সাইকেল চালানো", "sentence": "আমি সাইকেল চালাতে চাই।", "img": "photos/sports2_09.jpg"}, {"label": "ঘুড়ি ওড়ানো", "sentence": "আমি ঘুড়ি ওড়াতে চাই।", "img": "photos/sports2_10.jpg"}, {"label": "মাছ ধরা", "sentence": "আমি মাছ ধরতে চাই।", "img": "photos/sports2_11.jpg"}, {"label": "কাবাডি", "sentence": "আমি কাবাডি খেলতে চাই।", "img": "photos/sports2_12.jpg"}, {"label": "ভলিবল", "sentence": "আমি ভলিবল খেলতে চাই।", "img": "photos/sports2_13.jpg"}, {"label": "বাস্কেটবল", "sentence": "আমি বাস্কেটবল খেলতে চাই।", "img": "photos/sports2_14.jpg"}, {"label": "মার্শাল আর্ট", "sentence": "আমি মার্শাল আর্ট খেলতে চাই।", "img": "photos/sports2_15.jpg"}]}, {"id": "music", "label": "গান ও বাজনা", "color": "#7c3aed", "door": 0, "guide": "গান ও বাজনা — ছবিতে চাপ দিন।", "tiles": [{"label": "গান", "sentence": "আমি গান শুনতে চাই।", "img": "photos/music_00.jpg"}, {"label": "হারমোনিয়াম", "sentence": "আমি হারমোনিয়াম শুনতে চাই।", "img": "photos/music_01.jpg"}, {"label": "তবলা", "sentence": "আমি তবলা শুনতে চাই।", "img": "photos/music_02.jpg"}, {"label": "গিটার", "sentence": "আমি গিটার শুনতে চাই।", "img": "photos/music_03.jpg"}, {"label": "বাঁশি", "sentence": "আমি বাঁশি শুনতে চাই।", "img": "photos/music_04.jpg"}, {"label": "একতারা", "sentence": "আমি একতারা শুনতে চাই।", "img": "photos/music_05.jpg"}, {"label": "ঢোল", "sentence": "আমি ঢোল শুনতে চাই।", "img": "photos/music_06.jpg"}, {"label": "কীবোর্ড", "sentence": "আমি কীবোর্ড শুনতে চাই।", "img": "photos/music_07.jpg"}, {"label": "বেহালা", "sentence": "আমি বেহালা শুনতে চাই।", "img": "photos/music_08.jpg"}, {"label": "নাচ", "sentence": "আমি নাচ দেখতে চাই।", "img": "photos/music_09.jpg"}, {"label": "কবিতা", "sentence": "আমি কবিতা শুনতে চাই।", "img": "photos/music_10.jpg"}, {"label": "গল্প", "sentence": "আমি গল্প শুনতে চাই।", "img": "photos/music_11.jpg"}, {"label": "সিনেমা", "sentence": "আমি সিনেমা দেখতে চাই।", "img": "photos/music_12.jpg"}, {"label": "নাটক", "sentence": "আমি নাটক দেখতে চাই।", "img": "photos/music_13.jpg"}, {"label": "যাত্রা", "sentence": "আমি যাত্রা দেখতে চাই।", "img": "photos/music_14.jpg"}, {"label": "বাউল গান", "sentence": "আমি বাউল গান শুনতে চাই।", "img": "photos/music_15.jpg"}]}, {"id": "illness", "label": "রোগ ও অসুস্থতা", "color": "#be123c", "door": 0, "guide": "রোগ ও অসুস্থতা — ছবিতে চাপ দিন।", "tiles": [{"label": "জ্বর", "sentence": "আমার জ্বর হয়েছে।", "img": "photos/illness_00.jpg"}, {"label": "সর্দি", "sentence": "আমার সর্দি হয়েছে।", "img": "photos/illness_01.jpg"}, {"label": "কাশি", "sentence": "আমার কাশি হয়েছে।", "img": "photos/illness_02.jpg"}, {"label": "মাথাব্যথা", "sentence": "আমার মাথাব্যথা হয়েছে।", "img": "photos/illness_03.jpg"}, {"label": "পেটব্যথা", "sentence": "আমার পেটব্যথা হয়েছে।", "img": "photos/illness_04.jpg"}, {"label": "দাঁতব্যথা", "sentence": "আমার দাঁতব্যথা হয়েছে।", "img": "photos/illness_05.jpg"}, {"label": "ডায়রিয়া", "sentence": "আমার ডায়রিয়া হয়েছে।", "img": "photos/illness_06.jpg"}, {"label": "বমি", "sentence": "আমার বমি হয়েছে।", "img": "photos/illness_07.jpg"}, {"label": "হাঁপানি", "sentence": "আমার হাঁপানি হয়েছে।", "img": "photos/illness_08.jpg"}, {"label": "ডায়াবেটিস", "sentence": "আমার ডায়াবেটিস হয়েছে।", "img": "photos/illness_09.jpg"}, {"label": "রক্তচাপ", "sentence": "আমার রক্তচাপ বেড়ে গেছে।", "img": "photos/illness_10.jpg"}, {"label": "অ্যালার্জি", "sentence": "আমার অ্যালার্জি হয়েছে।", "img": "photos/illness_11.jpg"}, {"label": "চুলকানি", "sentence": "আমার চুলকানি হয়েছে।", "img": "photos/illness_12.jpg"}, {"label": "ক্ষত", "sentence": "আমার ক্ষত হয়েছে।", "img": "photos/illness_13.jpg"}, {"label": "হাড় ভাঙা", "sentence": "আমার হাড় ভাঙা হয়েছে।", "img": "photos/illness_14.jpg"}, {"label": "দুর্বল লাগছে", "sentence": "আমার খুব দুর্বল লাগছে।", "img": "photos/illness_15.jpg"}]}, {"id": "feelings2", "label": "মনের আরও কথা", "color": "#db2777", "door": 0, "guide": "মনের আরও কথা — ছবিতে চাপ দিন।", "tiles": [{"label": "খুশি", "sentence": "আমি খুশি অনুভব করছি।", "img": "photos/feelings2_00.jpg"}, {"label": "দুঃখ", "sentence": "আমি দুঃখ অনুভব করছি।", "img": "photos/feelings2_01.jpg"}, {"label": "রাগ", "sentence": "আমি রাগ অনুভব করছি।", "img": "photos/feelings2_02.jpg"}, {"label": "ভয়", "sentence": "আমি ভয় অনুভব করছি।", "img": "photos/feelings2_03.jpg"}, {"label": "লজ্জা", "sentence": "আমি লজ্জা অনুভব করছি।", "img": "photos/feelings2_04.jpg"}, {"label": "অবাক", "sentence": "আমি অবাক অনুভব করছি।", "img": "photos/feelings2_05.jpg"}, {"label": "ক্লান্ত", "sentence": "আমি ক্লান্ত অনুভব করছি।", "img": "photos/feelings2_06.jpg"}, {"label": "একা", "sentence": "আমি একা অনুভব করছি।", "img": "photos/feelings2_07.jpg"}, {"label": "ভালোবাসা", "sentence": "আমি ভালোবাসা অনুভব করছি।", "img": "photos/feelings2_08.jpg"}, {"label": "মিস করছি", "sentence": "আমি তোমাকে খুব মিস করছি।", "img": "photos/feelings2_09.jpg"}, {"label": "চিন্তা", "sentence": "আমি চিন্তা অনুভব করছি।", "img": "photos/feelings2_10.jpg"}, {"label": "শান্তি", "sentence": "আমি শান্তি অনুভব করছি।", "img": "photos/feelings2_11.jpg"}, {"label": "গর্ব", "sentence": "আমি গর্ব অনুভব করছি।", "img": "photos/feelings2_12.jpg"}, {"label": "ক্ষমা করুন", "sentence": "আমাকে ক্ষমা করুন।", "img": "photos/feelings2_13.jpg"}, {"label": "ধন্যবাদ", "sentence": "আপনাকে অনেক ধন্যবাদ।", "img": "photos/feelings2_14.jpg"}, {"label": "অভিনন্দন", "sentence": "আপনাকে অভিনন্দন!", "img": "photos/feelings2_15.jpg"}]}, {"id": "questions", "label": "প্রশ্ন ও সামাজিক কথা", "color": "#0369a1", "door": 0, "guide": "প্রশ্ন ও সামাজিক কথা — ছবিতে চাপ দিন।", "tiles": [{"label": "আপনার নাম কী?", "sentence": "আপনার নাম কী?", "img": "photos/questions_00.jpg"}, {"label": "আপনি কেমন আছেন?", "sentence": "আপনি কেমন আছেন?", "img": "photos/questions_01.jpg"}, {"label": "কোথায় যাবেন?", "sentence": "আপনি কোথায় যাবেন?", "img": "photos/questions_02.jpg"}, {"label": "কখন আসবেন?", "sentence": "আপনি কখন আসবেন?", "img": "photos/questions_03.jpg"}, {"label": "কেন?", "sentence": "কেন? আমাকে বলুন।", "img": "photos/questions_04.jpg"}, {"label": "কীভাবে?", "sentence": "কীভাবে করব? আমাকে দেখান।", "img": "photos/questions_05.jpg"}, {"label": "কত টাকা?", "sentence": "কত টাকা লাগবে?", "img": "photos/questions_06.jpg"}, {"label": "আবার বলুন", "sentence": "আবার বলুন, দয়া করে।", "img": "photos/questions_07.jpg"}, {"label": "আস্তে বলুন", "sentence": "আস্তে আস্তে বলুন।", "img": "photos/questions_08.jpg"}, {"label": "লিখে দিন", "sentence": "লিখে দিন, দয়া করে।", "img": "photos/questions_09.jpg"}, {"label": "ছবি দেখান", "sentence": "ছবি দেখিয়ে বুঝান।", "img": "photos/questions_10.jpg"}, {"label": "আমি বুঝেছি", "sentence": "আমি বুঝেছি।", "img": "photos/questions_11.jpg"}, {"label": "আমি বুঝিনি", "sentence": "আমি বুঝিনি।", "img": "photos/questions_12.jpg"}, {"label": "অপেক্ষা করুন", "sentence": "একটু অপেক্ষা করুন।", "img": "photos/questions_13.jpg"}, {"label": "চলুন যাই", "sentence": "চলুন, যাই।", "img": "photos/questions_14.jpg"}, {"label": "বিদায়", "sentence": "বিদায়, আবার দেখা হবে।", "img": "photos/questions_15.jpg"}]}, {"id": "travel2", "label": "ভ্রমণ ও যাতায়াত", "color": "#0f766e", "door": 0, "guide": "ভ্রমণ ও যাতায়াত — ছবিতে চাপ দিন।", "tiles": [{"label": "রিকশা", "sentence": "আমি রিকশায় যেতে চাই।", "img": "photos/travel2_00.jpg"}, {"label": "সিএনজি", "sentence": "আমি সিএনজিতে যেতে চাই।", "img": "photos/travel2_01.jpg"}, {"label": "বাস", "sentence": "আমি বাসে যেতে চাই।", "img": "photos/travel2_02.jpg"}, {"label": "ট্রেন", "sentence": "আমি ট্রেনে যেতে চাই।", "img": "photos/travel2_03.jpg"}, {"label": "নৌকা", "sentence": "আমি নৌকায় যেতে চাই।", "img": "photos/travel2_04.jpg"}, {"label": "লঞ্চ", "sentence": "আমি লঞ্চে যেতে চাই।", "img": "photos/travel2_05.jpg"}, {"label": "মোটরসাইকেল", "sentence": "আমি মোটরসাইকেলে যেতে চাই।", "img": "photos/travel2_06.jpg"}, {"label": "সাইকেল", "sentence": "আমি সাইকেলে যেতে চাই।", "img": "photos/travel2_07.jpg"}, {"label": "গাড়ি", "sentence": "আমি গাড়িতে যেতে চাই।", "img": "photos/travel2_08.jpg"}, {"label": "বিমান", "sentence": "আমি বিমানে যেতে চাই।", "img": "photos/travel2_09.jpg"}, {"label": "টিকিট", "sentence": "আমি টিকিট কিনতে চাই।", "img": "photos/travel2_10.jpg"}, {"label": "ভাড়া", "sentence": "ভাড়া কত টাকা?", "img": "photos/travel2_11.jpg"}, {"label": "স্টেশন", "sentence": "আমি স্টেশনে যেতে চাই।", "img": "photos/travel2_12.jpg"}, {"label": "রাস্তা", "sentence": "রাস্তাটা কোথায়?", "img": "photos/travel2_13.jpg"}, {"label": "সেতু", "sentence": "আমি সেতু পার হতে চাই।", "img": "photos/travel2_14.jpg"}, {"label": "ট্রাফিক জ্যাম", "sentence": "রাস্তায় অনেক জ্যাম আছে।", "img": "photos/travel2_15.jpg"}]}];
+const STAR_EMPTY = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+const STAR_FULL  = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+const CHEV_SVG   = '<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>';
+
+const LENS_GROUPS = {
+  daily:   ["needs","home","clothes","time","play","home2","daily","phone","money","religion","festival"],
+  food:    ["food","sweet","fish","vegetables","fruits2","meat","snacks2","drinks","spices","kitchen","restaurant"],
+  health:  ["body","body2","hospital","emergency","feelings","medicine"],
+  outside: ["outside","bazaar","transport","travel2","school","work","bank","office","city","village","weather","nature","animals"],
+  people:  ["people","family","friends","feelings","play","school","work"]
+};
+
+const store = {
+  get(k,d){ try{ const v=localStorage.getItem("vb3_"+k); return v?JSON.parse(v):d; }catch(e){ return d; } },
+  set(k,v){ try{ localStorage.setItem("vb3_"+k, JSON.stringify(v)); }catch(e){} }
+};
+const hasNativeDb = () => typeof window.AndroidBridge !== "undefined"
+  && window.AndroidBridge !== null
+  && typeof window.AndroidBridge.getStateJson === "function";
+
+let rate = store.get("rate", 0.9);
+let personal = store.get("personal", []);
+let historyItems = [];
+let favs = store.get("favs", []);
+let recents = store.get("recents", []);
+let lastSpoken = null;
+let boostEnabled = true;
+let activeLens = "all";
+
+let bnVoice = null;
+function pickVoice(){
+  bnVoice = speechSynthesis.getVoices()
+    .find(v => v.lang && v.lang.toLowerCase().startsWith("bn")) || null;
+}
+if ("speechSynthesis" in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+
+const display = document.getElementById("display");
+const displayImg = document.getElementById("displayImg");
+const displayText = document.getElementById("displayText");
+const syncToast = document.getElementById("syncToast");
+let waveTimer = null;
+let toastTimer = null;
+
+function showToast(msg){
+  if (!syncToast) return;
+  syncToast.textContent = msg;
+  syncToast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => syncToast.classList.remove("show"), 2000);
+}
+
+function setMood(color){
+  if (color) document.documentElement.style.setProperty("--mood", color);
+}
+
+const BN_DIGITS = {"0":"০","1":"১","2":"২","3":"৩","4":"৪","5":"৫","6":"৬","7":"৭","8":"৮","9":"৯"};
+const bnNum = n => String(n).replace(/[0-9]/g, d => BN_DIGITS[d]);
+
+function speak(img, text, meta){
+  const m = meta || {};
+  lastSpoken = {img, text, meta: m};
+  if (m.color) setMood(m.color);
+  if (img){ displayImg.src = img; displayImg.style.display = "block"; }
+  else displayImg.style.display = "none";
+  displayText.textContent = text;
+  displayText.classList.add("active");
+  display.classList.add("speaking");
+  clearTimeout(waveTimer);
+  waveTimer = setTimeout(() => display.classList.remove("speaking"), 2000);
+  if (navigator.vibrate) navigator.vibrate(14);
+  if (hasNativeDb() && typeof window.AndroidBridge.speakWithMeta === "function"){
+    window.AndroidBridge.speakWithMeta(
+      m.label || "", text, img || "", m.source || "web", m.log !== false
+    );
+    if (m.log !== false) refreshFromBridge();
+    return;
+  }
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "bn-BD"; u.rate = rate;
+  if (bnVoice) u.voice = bnVoice;
+  u.onend = u.onerror = () => display.classList.remove("speaking");
+  speechSynthesis.speak(u);
+}
+
+const boostToggle = document.getElementById("boostToggle");
+boostToggle.onclick = () => {
+  boostEnabled = !boostEnabled;
+  boostToggle.classList.toggle("boostOn", boostEnabled);
+  if (hasNativeDb() && typeof window.AndroidBridge.setLoudBoost === "function"){
+    window.AndroidBridge.setLoudBoost(boostEnabled);
+  }
+};
+
+const searchWrap = document.getElementById("searchWrap");
+const searchBox = document.getElementById("searchBox");
+document.getElementById("searchToggle").onclick = () => {
+  searchWrap.classList.toggle("open");
+  if (searchWrap.classList.contains("open")) {
+    showView("homeView");
+    searchBox.focus();
+  } else {
+    searchBox.value = "";
+    document.getElementById("doors").style.display = "grid";
+    document.getElementById("lensRow").style.display = "flex";
+    document.getElementById("searchResults").style.display = "none";
+  }
+};
+const settingsSheet = document.getElementById("settingsSheet");
+document.getElementById("settingsToggle").onclick = () => {
+  refreshFromBridge();
+  settingsSheet.classList.add("open");
+};
+document.getElementById("settingsClose").onclick = () => settingsSheet.classList.remove("open");
+settingsSheet.addEventListener("click", e => { if (e.target === settingsSheet) settingsSheet.classList.remove("open"); });
+
+/* Editorial Bento Photo Grid with Quick Lenses */
+const doorsEl = document.getElementById("doors");
+function renderDoors(){
+  const frag = document.createDocumentFragment();
+  const allowed = activeLens === "all" ? null : (LENS_GROUPS[activeLens] || []);
+  const list = allowed ? CATEGORIES.filter(c => allowed.includes(c.id)) : CATEGORIES;
+  const shown = list.length ? list : CATEGORIES;
+  shown.forEach((cat, i) => {
+    const b = document.createElement("button");
+    const isWide = (i === 0) || (activeLens === "all" && i > 0 && i % 7 === 0);
+    b.className = isWide ? "door wide" : "door";
+    b.style.setProperty("--c", cat.color);
+    b.setAttribute("aria-label", cat.label);
+    const img = document.createElement("img");
+    img.src = cat.tiles[cat.door].img; img.alt = ""; img.decoding = "async";
+    const veil = document.createElement("div"); veil.className = "veil";
+    const lbWrap = document.createElement("div"); lbWrap.className = "lbWrap";
+    const lbLeft = document.createElement("div"); lbLeft.className = "lbLeft";
+    const dot = document.createElement("span"); dot.className = "accentDot";
+    const lbText = document.createElement("span"); lbText.className = "lbText"; lbText.textContent = cat.label;
+    lbLeft.append(dot, lbText);
+    lbWrap.append(lbLeft);
+    lbWrap.insertAdjacentHTML("beforeend", CHEV_SVG);
+    b.append(img, veil);
+    if (isWide) {
+      const cnt = document.createElement("span");
+      cnt.className = "countTag";
+      cnt.textContent = bnNum(cat.tiles.length) + " ছবি";
+      b.append(cnt);
+    }
+    b.append(lbWrap);
+    b.onclick = () => openBoard(cat);
+    frag.appendChild(b);
+  });
+  doorsEl.innerHTML = "";
+  doorsEl.appendChild(frag);
+}
+document.querySelectorAll("#lensRow .lens").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll("#lensRow .lens").forEach(x => x.classList.remove("on"));
+    btn.classList.add("on");
+    activeLens = btn.dataset.lens || "all";
+    renderDoors();
+  };
+});
+renderDoors();
+
+function showView(id){
+  ["homeView","boardView","scanView","talkView","mapView","sosView","moneyView"].forEach(v =>
+    document.getElementById(v).style.display = (v === id) ? "block" : "none");
+  window.scrollTo({top:0});
+}
+
+function openBoard(cat){
+  setMood(cat.color);
+  showView("boardView");
+  const title = document.getElementById("boardTitle");
+  title.style.setProperty("--c", cat.color);
+  title.innerHTML = '<span class="dot"></span>';
+  title.append(document.createTextNode(cat.label));
+  const tiles = document.getElementById("tiles");
+  const frag = document.createDocumentFragment();
+  tiles.style.setProperty("--c", cat.color);
+  cat.tiles.forEach(tile => {
+    const b = document.createElement("button");
+    b.className = "tile";
+    b.setAttribute("aria-label", tile.sentence);
+    const star = document.createElement("span");
+    const isF = favs.includes(tile.label);
+    star.className = "favStar" + (isF ? " on" : "");
+    star.innerHTML = isF ? STAR_FULL : STAR_EMPTY;
+    star.onclick = ev => {
+      ev.stopPropagation();
+      toggleTileFav(tile);
+      const active = favs.includes(tile.label);
+      star.className = "favStar" + (active ? " on" : "");
+      star.innerHTML = active ? STAR_FULL : STAR_EMPTY;
+    };
+    const img = document.createElement("img");
+    img.src = tile.img; img.alt = tile.label; img.decoding = "async";
+    const lb = document.createElement("div");
+    lb.className = "lb"; lb.textContent = tile.label;
+    b.append(star, img, lb);
+    b.onclick = () => {
+      tiles.querySelectorAll(".said").forEach(el => el.classList.remove("said"));
+      b.classList.add("said");
+      remember(tile);
+      speak(tile.img, tile.sentence, {label: tile.label, source: "tile", color: cat.color});
+    };
+    frag.appendChild(b);
+  });
+  tiles.innerHTML = "";
+  tiles.appendChild(frag);
+}
+
+document.getElementById("backBtn").onclick = () => { setMood("#14B8A6"); showView("homeView"); };
+document.querySelectorAll(".backHome").forEach(b => b.onclick = () => { setMood("#14B8A6"); showView("homeView"); });
+
+document.getElementById("yesBtn").onclick = () => speak(null, "হ্যাঁ।", {label: "হ্যাঁ", source: "quick", color: "#10B981"});
+document.getElementById("noBtn").onclick  = () => speak(null, "না।", {label: "না", source: "quick", color: "#F43F5E"});
+document.getElementById("replayBtn").onclick = () => {
+  if (lastSpoken) speak(lastSpoken.img, lastSpoken.text, {source: "replay", log: false});
+};
+
+function phraseButtons(elId, phrases, colors){
+  const el = document.getElementById(elId);
+  phrases.forEach((p, i) => {
+    const b = document.createElement("button");
+    b.className = "phrase";
+    b.style.background = "linear-gradient(135deg," + colors[i % colors.length] + ")";
+    b.textContent = p.label;
+    b.onclick = () => speak(p.img || null, p.sentence, {label: p.label, source: elId});
+    el.appendChild(b);
+  });
+}
+
+document.getElementById("scanMode").onclick = () => { setMood("#0EA5E9"); showView("scanView"); };
+document.getElementById("talkMode").onclick = () => { setMood("#F59E0B"); showView("talkView"); };
+document.getElementById("mapMode").onclick  = () => { setMood("#14B8A6"); showView("mapView"); };
+document.getElementById("moneyMode").onclick= () => { setMood("#10B981"); showView("moneyView"); };
+document.getElementById("sosMode").onclick  = () => { setMood("#F43F5E"); showView("sosView"); };
+
+let scanImg = null;
+document.getElementById("scanInput").addEventListener("change", e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    scanImg = r.result;
+    const prev = document.getElementById("scanPreview");
+    prev.src = scanImg; prev.style.display = "block";
+    speak(scanImg, "এটা কী? আমাকে বলুন।", {label: "স্ক্যান", source: "scan"});
+  };
+  r.readAsDataURL(f);
+});
+phraseButtons("scanPhrases", [
+  {label:"এটা কী", sentence:"এটা কী? আমাকে বলুন।"},
+  {label:"কিনব", sentence:"আমি এটা কিনতে চাই।"},
+  {label:"খাব", sentence:"আমি এটা খেতে চাই।"},
+  {label:"দাম কত", sentence:"এর দাম কত?"},
+  {label:"পছন্দ", sentence:"এটা আমার পছন্দ হয়েছে।"},
+  {label:"ধন্যবাদ", sentence:"ধন্যবাদ।"}
+], ["#0284C7,#1D4ED8","#059669,#047857","#D97706,#B45309","#0D9488,#0F766E","#E11D48,#9F1239","#334155,#1E293B"]);
+
+phraseButtons("replyPhrases", [
+  {label:"হ্যাঁ", sentence:"হ্যাঁ।"},
+  {label:"না", sentence:"না।"},
+  {label:"বুঝিনি", sentence:"আমি বুঝিনি। আবার বলুন।"},
+  {label:"অপেক্ষা", sentence:"একটু অপেক্ষা করুন।"},
+  {label:"ধন্যবাদ", sentence:"ধন্যবাদ।"},
+  {label:"বিদায়", sentence:"আবার দেখা হবে।"}
+], ["#059669,#047857","#E11D48,#9F1239","#0284C7,#1D4ED8","#D97706,#B45309","#0D9488,#0F766E","#334155,#1E293B"]);
+
+const heardText = document.getElementById("heardText");
+const heardMatch = document.getElementById("heardMatch");
+function showHeard(text){
+  heardText.textContent = text;
+  let best = null;
+  CATEGORIES.forEach(cat => cat.tiles.forEach(tile => {
+    if (tile.label.length > 2 && text.includes(tile.label)) best = tile;
+  }));
+  if (best){
+    heardMatch.style.display = "block";
+    heardMatch.querySelector("img").src = best.img;
+    heardMatch.querySelector(".lb").textContent = best.label;
+  } else heardMatch.style.display = "none";
+}
+document.getElementById("micBtn").onclick = () => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR){ heardText.textContent = "নিচের মাইক চাপুন"; return; }
+  const rec = new SR();
+  rec.lang = "bn-BD"; rec.interimResults = false;
+  heardText.textContent = "শুনছি…";
+  rec.onresult = e => showHeard(e.results[0][0].transcript);
+  rec.onerror = () => { heardText.textContent = "আবার বলুন"; };
+  rec.start();
+};
+
+const PLACES = ["বাসা","স্কুল","হাসপাতাল","বাজার","মসজিদ","কাজ"];
+const placeEl = document.getElementById("placePhrases");
+PLACES.forEach(name => {
+  const b = document.createElement("button");
+  b.className = "phrase";
+  b.style.background = "linear-gradient(135deg,#0D9488,#0369A1)";
+  b.textContent = name;
+  b.onclick = () => {
+    const card = document.getElementById("destCard");
+    card.style.display = "block";
+    card.textContent = (name === "স্কুল" || name === "মসজিদ" || name === "কাজ")
+      ? "আমি " + name + "ে যাব।" : "আমি " + name + "য় যাব।";
+    speak(null, card.textContent + " কতক্ষণ লাগবে?", {label: name, source: "map"});
+  };
+  placeEl.appendChild(b);
+});
+phraseButtons("driverPhrases", [
+  {label:"কতক্ষণ", sentence:"কতক্ষণ লাগবে?"},
+  {label:"ভাড়া কত", sentence:"ভাড়া কত?"},
+  {label:"থামুন", sentence:"এখানে থামুন।"},
+  {label:"আস্তে", sentence:"আস্তে চালান, দয়া করে।"}
+], ["#D97706,#B45309","#0284C7,#1D4ED8","#E11D48,#9F1239","#0F766E,#115E59"]);
+
+document.getElementById("locBtn").onclick = () => {
+  if (!navigator.geolocation) return;
+  navigator.geolocation.getCurrentPosition(pos => {
+    const la = pos.coords.latitude, lo = pos.coords.longitude;
+    const frame = document.getElementById("mapFrame");
+    frame.src = "https://www.openstreetmap.org/export/embed.html?bbox=" +
+      (lo-0.01) + "," + (la-0.01) + "," + (lo+0.01) + "," + (la+0.01) +
+      "&layer=mapnik&marker=" + la + "," + lo;
+    frame.style.display = "block";
+    speak(null, "আমি এখানে আছি।", {label: "অবস্থান", source: "map"});
+  }, () => {});
+};
+
+let amount = "";
+const amountEl = document.getElementById("moneyAmount");
+function showAmount(){ amountEl.textContent = (amount ? bnNum(amount) : "০") + " টাকা"; }
+const digitGrid = document.getElementById("digitGrid");
+["১","২","৩","৪","৫","৬","৭","৮","৯","০","⌫","C"].forEach(d => {
+  const b = document.createElement("button");
+  b.className = "digit"; b.textContent = d;
+  b.onclick = () => {
+    if (d === "⌫") amount = amount.slice(0,-1);
+    else if (d === "C") amount = "";
+    else if (amount.length < 7) amount += "০১২৩৪৫৬৭৮৯".indexOf(d);
+    showAmount();
+  };
+  digitGrid.appendChild(b);
+});
+document.getElementById("moneySpeak").onclick = () =>
+  speak(null, (amount ? bnNum(amount) : "০") + " টাকা।", {label: "টাকা", source: "money"});
+phraseButtons("bargainPhrases", [
+  {label:"দাম কত", sentence:"দাম কত?"},
+  {label:"কম রাখুন", sentence:"কম রাখুন, দয়া করে।"},
+  {label:"ভাঙতি", sentence:"ভাঙতি দিন।"},
+  {label:"আধা কেজি", sentence:"আধা কেজি দিন।"}
+], ["#059669,#047857","#D97706,#B45309","#0284C7,#1D4ED8","#0F766E,#115E59"]);
+
+let profile = store.get("profile", {name:"", blood:"", health:"", phone:""});
+const profName = document.getElementById("profName");
+const profBlood = document.getElementById("profBlood");
+const profHealth = document.getElementById("profHealth");
+const profPhone = document.getElementById("profPhone");
+profName.value = profile.name || ""; profBlood.value = profile.blood || "";
+profHealth.value = profile.health || ""; profPhone.value = profile.phone || "";
+
+let sosLocText = "";
+function refreshSosLinks(){
+  const phone = (profile.phone || "").replace(/[^0-9+]/g, "");
+  const body = "আমি বিপদে আছি। সাহায্য করুন।" + (profile.name ? " নাম: " + profile.name + "।" : "") + sosLocText;
+  document.getElementById("sosSms").href = "sms:" + phone + "?&body=" + encodeURIComponent(body);
+  const waPhone = phone.replace(/^\+/, "").replace(/^0/, "880");
+  document.getElementById("sosWa").href = "https://wa.me/" + waPhone + "?text=" + encodeURIComponent(body);
+}
+refreshSosLinks();
+
+document.getElementById("saveProfile").onclick = () => {
+  profile = {
+    name: profName.value.trim(), blood: profBlood.value,
+    health: profHealth.value.trim(), phone: profPhone.value.trim()
+  };
+  store.set("profile", profile);
+  if (hasNativeDb()){
+    hydrateFromJson(window.AndroidBridge.saveProfile(
+      profile.name, profile.blood, profile.health, profile.phone, rate
+    ));
+  }
+  refreshSosLinks();
+  showToast("✓ প্রোফাইল সেভ হয়েছে");
+  speak(null, "সেভ হয়েছে।", {source: "system", log: false});
+};
+
+document.getElementById("idBtn").onclick = () => {
+  const card = document.getElementById("idCard");
+  card.innerHTML = "";
+  const lines = [
+    profile.name || "—",
+    profile.blood ? "রক্ত: " + profile.blood : "",
+    profile.health ? profile.health : "",
+    profile.phone ? "ফোন: " + profile.phone : ""
+  ].filter(Boolean);
+  lines.forEach(l => { const d = document.createElement("div"); d.textContent = l; card.appendChild(d); });
+  card.style.display = "block";
+  speak(null, "এটি আমার পরিচয় কার্ড। পরিবারকে ফোন করুন।", {label: "পরিচয়", source: "sos"});
+};
+
+document.getElementById("sosBtn").onclick = () => {
+  const flash = document.getElementById("sosFlash");
+  flash.classList.add("on");
+  setTimeout(() => flash.classList.remove("on"), 12000);
+  if (navigator.vibrate) navigator.vibrate([350,120,350,120,600]);
+  speak(null, "সাহায্য করুন! আমি বিপদে আছি। নয় নয় নয় নম্বরে ফোন করুন।", {label: "SOS", source: "sos"});
+  if (navigator.geolocation){
+    navigator.geolocation.getCurrentPosition(pos => {
+      sosLocText = " https://maps.google.com/?q=" + pos.coords.latitude + "," + pos.coords.longitude;
+      refreshSosLinks();
+    }, () => {}, {timeout: 6000});
+  }
+};
+
+const PAIN_FACES = ["😊","🙂","😐","😕","😟","😖","😣","😫","😩","😭","🥵"];
+const painGrid = document.getElementById("painGrid");
+for (let n = 0; n <= 10; n++){
+  const b = document.createElement("button");
+  b.className = "pain";
+  b.style.background = "linear-gradient(135deg," +
+    (n <= 3 ? "#059669,#047857" : n <= 6 ? "#D97706,#B45309" : "#E11D48,#9F1239") + ")";
+  b.innerHTML = PAIN_FACES[n] + "<small>" + bnNum(n) + "</small>";
+  b.onclick = () => speak(null, n === 0 ? "আমার ব্যথা নেই।" : "ব্যথা দশের মধ্যে " + bnNum(n) + "।", {label: "ব্যথা " + bnNum(n), source: "sos"});
+  painGrid.appendChild(b);
+}
+phraseButtons("bodyPhrases", [
+  {label:"মাথা", sentence:"আমার মাথায় ব্যথা করছে।"},
+  {label:"বুক", sentence:"আমার বুকে ব্যথা করছে।"},
+  {label:"পেট", sentence:"আমার পেটে ব্যথা করছে।"},
+  {label:"পিঠ", sentence:"আমার পিঠে ব্যথা করছে।"},
+  {label:"হাত", sentence:"আমার হাতে ব্যথা করছে।"},
+  {label:"পা", sentence:"আমার পায়ে ব্যথা করছে।"}
+], ["#0284C7,#1D4ED8","#0D9488,#0F766E","#334155,#1E293B","#D97706,#B45309"]);
+phraseButtons("protectPhrases", [
+  {label:"থামুন", sentence:"থামুন!"},
+  {label:"ছোঁবেন না", sentence:"আমাকে ছোঁবেন না।"},
+  {label:"৯৯৯", sentence:"দয়া করে নয় নয় নয় নম্বরে ফোন করুন।"},
+  {label:"পুলিশ", sentence:"আমি পুলিশ ডাকব।"}
+], ["#E11D48,#9F1239","#BE123C,#881337","#0284C7,#1D4ED8","#0F766E,#115E59"]);
+
+function findTile(label){
+  for (const c of CATEGORIES) for (const t of c.tiles) if (t.label === label) return t;
+  return null;
+}
+function remember(tile){
+  recents = [tile.label, ...recents.filter(l => l !== tile.label)].slice(0, 10);
+  store.set("recents", recents);
+  renderFavs();
+}
+function renderFavs(){
+  const labels = [...new Set([...favs, ...recents])].slice(0, 12);
+  const strip = document.getElementById("favStrip"), row = document.getElementById("favRow");
+  row.innerHTML = "";
+  strip.style.display = labels.length ? "block" : "none";
+  labels.forEach(l => {
+    const tile = findTile(l); if (!tile) return;
+    const isStar = favs.includes(l);
+    const b = document.createElement("button");
+    b.className = "favChip" + (isStar ? " starred" : "");
+    const ring = document.createElement("div"); ring.className = "favRing";
+    const img = document.createElement("img"); img.src = tile.img; img.alt = ""; img.decoding = "async";
+    ring.appendChild(img);
+    const s = document.createElement("span"); s.textContent = l;
+    b.append(ring, s);
+    b.onclick = () => speak(tile.img, tile.sentence, {label: tile.label, source: "favorite"});
+    row.appendChild(b);
+  });
+}
+function toggleTileFav(tile){
+  if (!tile) return;
+  if (hasNativeDb()){
+    hydrateFromJson(window.AndroidBridge.toggleFavorite(tile.label, tile.sentence, tile.img || ""));
+  } else {
+    favs = favs.includes(tile.label) ? favs.filter(l => l !== tile.label) : [tile.label, ...favs];
+    store.set("favs", favs);
+    renderFavs();
+  }
+}
+
+searchBox.addEventListener("input", () => {
+  const q = searchBox.value.trim();
+  const doors = document.getElementById("doors");
+  const lenses = document.getElementById("lensRow");
+  const res = document.getElementById("searchResults");
+  if (!q){ doors.style.display = "grid"; lenses.style.display = "flex"; res.style.display = "none"; return; }
+  doors.style.display = "none"; lenses.style.display = "none"; res.style.display = "grid"; res.innerHTML = "";
+  let n = 0;
+  const frag = document.createDocumentFragment();
+  CATEGORIES.forEach(cat => cat.tiles.forEach(tile => {
+    if (tile.label.includes(q) || tile.sentence.includes(q)){
+      n++;
+      const b = document.createElement("button");
+      b.className = "tile"; b.style.setProperty("--c", cat.color);
+      const star = document.createElement("span");
+      const isF = favs.includes(tile.label);
+      star.className = "favStar" + (isF ? " on" : "");
+      star.innerHTML = isF ? STAR_FULL : STAR_EMPTY;
+      star.onclick = ev => {
+        ev.stopPropagation();
+        toggleTileFav(tile);
+        const active = favs.includes(tile.label);
+        star.className = "favStar" + (active ? " on" : "");
+        star.innerHTML = active ? STAR_FULL : STAR_EMPTY;
+      };
+      const img = document.createElement("img"); img.src = tile.img; img.alt = tile.label; img.decoding = "async";
+      const lb = document.createElement("div"); lb.className = "lb"; lb.textContent = tile.label;
+      b.append(star, img, lb);
+      b.onclick = () => { remember(tile); speak(tile.img, tile.sentence, {label: tile.label, source: "tile", color: cat.color}); };
+      frag.appendChild(b);
+    }
+  }));
+  res.appendChild(frag);
+  if (!n) res.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#94A3B8">পাওয়া যায়নি</p>';
+});
+
+const rateRange = document.getElementById("rateRange");
+rateRange.value = rate;
+rateRange.addEventListener("input", e => {
+  rate = parseFloat(e.target.value);
+  store.set("rate", rate);
+  if (hasNativeDb() && typeof window.AndroidBridge.updateSpeechRate === "function"){
+    window.AndroidBridge.updateSpeechRate(rate);
+  }
+});
+function renderPersonal(){
+  const list = document.getElementById("personalList");
+  list.innerHTML = "";
+  personal.forEach((p, idx) => {
+    const sentence = typeof p === "string" ? p : (p.sentence || p.label || "");
+    const clientId = typeof p === "string" ? "" : (p.clientId || "");
+    const wrap = document.createElement("span");
+    wrap.className = "pItem";
+    const b = document.createElement("button");
+    b.textContent = sentence;
+    b.onclick = () => speak(null, sentence, {label: "বাক্য", source: "custom"});
+    const del = document.createElement("button");
+    del.className = "pDel"; del.textContent = "✕";
+    del.onclick = () => {
+      if (hasNativeDb() && clientId) hydrateFromJson(window.AndroidBridge.deleteCustomPhrase(clientId));
+      else { personal.splice(idx, 1); store.set("personal", personal); renderPersonal(); }
+    };
+    wrap.append(b, del);
+    list.appendChild(wrap);
+  });
+}
+function addPersonal(){
+  const input = document.getElementById("personalInput");
+  const v = input.value.trim(); if (!v) return;
+  input.value = "";
+  if (hasNativeDb()) hydrateFromJson(window.AndroidBridge.addCustomPhrase(v, v));
+  else { personal.unshift(v); store.set("personal", personal); renderPersonal(); }
+  speak(null, v, {label: "বাক্য", source: "custom"});
+}
+document.getElementById("addPersonal").onclick = addPersonal;
+document.getElementById("personalInput").addEventListener("keydown", e => { if (e.key === "Enter") addPersonal(); });
+
+function renderHistoryList(){
+  const el = document.getElementById("historyList");
+  el.innerHTML = "";
+  historyItems.slice(0, 12).forEach(h => {
+    const b = document.createElement("button");
+    b.textContent = (h.syncStatus === 1 ? "● " : "○ ") + h.sentence;
+    b.onclick = () => speak(h.photoPath || null, h.sentence, {label: h.label || "", source: "history", log: false});
+    el.appendChild(b);
+  });
+}
+
+function updateTopSyncBadge(ok, pending){
+  const pill = document.getElementById("topSyncPill");
+  const lbl = document.getElementById("topSyncLabel");
+  if (ok){
+    pill.classList.add("online");
+    lbl.textContent = pending > 0 ? "MySQL (" + bnNum(pending) + ")" : "MySQL";
+  } else {
+    pill.classList.remove("online");
+    lbl.textContent = "অফলাইন";
+  }
+}
+
+function hydrateFromJson(raw){
+  if (!raw) return;
+  try {
+    const snap = typeof raw === "string" ? JSON.parse(raw) : raw;
+    if (snap.profile){
+      profile = {
+        name: snap.profile.name || "",
+        blood: snap.profile.bloodGroup || snap.profile.blood || "",
+        health: snap.profile.healthNotes || snap.profile.health || "",
+        phone: snap.profile.emergencyPhone || snap.profile.phone || ""
+      };
+      profName.value = profile.name; profBlood.value = profile.blood;
+      profHealth.value = profile.health; profPhone.value = profile.phone;
+      store.set("profile", profile);
+      refreshSosLinks();
+    }
+    if (typeof snap.rate === "number" && snap.rate >= 0.5){
+      rate = snap.rate; rateRange.value = rate; store.set("rate", rate);
+    }
+    if (Array.isArray(snap.phrases)){ personal = snap.phrases; renderPersonal(); }
+    if (Array.isArray(snap.favorites)){
+      favs = snap.favorites.map(f => f.tileLabel).filter(Boolean);
+      store.set("favs", favs);
+    }
+    if (Array.isArray(snap.history)){
+      historyItems = snap.history;
+      const fromHist = snap.history.map(h => h.label).filter(l => l && findTile(l));
+      if (fromHist.length){ recents = [...new Set(fromHist)].slice(0, 10); store.set("recents", recents); }
+      renderHistoryList();
+    }
+    renderFavs();
+    const st = document.getElementById("syncStatusText");
+    if (snap.syncConfig){
+      const pending = snap.pendingCount || 0;
+      const status = snap.syncConfig.lastSyncStatus || "";
+      const isOnline = status.includes("সফল") || status.includes("কানেক্ট হয়েছে");
+      updateTopSyncBadge(isOnline, pending);
+      if (st) st.textContent = (isOnline ? "● " : "○ ") + (status || "MySQL 8.0 + SQLite") + " · বাকি: " + bnNum(pending);
+    }
+  } catch(e){}
+}
+function refreshFromBridge(){
+  if (hasNativeDb()) hydrateFromJson(window.AndroidBridge.getStateJson());
+}
+let manualSyncRequested = false;
+function triggerSync(){
+  if (!hasNativeDb()) return;
+  manualSyncRequested = true;
+  document.getElementById("topSyncLabel").textContent = "সিঙ্ক...";
+  window.AndroidBridge.syncNow();
+}
+document.getElementById("syncNowBtn").onclick = triggerSync;
+document.getElementById("topSyncPill").onclick = triggerSync;
+document.getElementById("clearHistoryBtn").onclick = () => {
+  if (hasNativeDb()) hydrateFromJson(window.AndroidBridge.clearHistory());
+  else { historyItems = []; renderHistoryList(); }
+};
+window.onVoiceBridgeSync = function(res, snapshot){
+  if (snapshot) hydrateFromJson(snapshot);
+  if (res) {
+    updateTopSyncBadge(Boolean(res.success), res.pendingCount || 0);
+    if (manualSyncRequested) {
+      manualSyncRequested = false;
+      showToast(res.success ? "✓ MySQL লাইভ সিঙ্ক সম্পন্ন" : "অফলাইন মোড (SQLite সেভড)");
+    }
+  }
+};
+
+renderPersonal();
+renderFavs();
+renderHistoryList();
+refreshFromBridge();
+</script>
+<script>
+window.speechSynthesis={speak:function(u){if(window.AndroidBridge)AndroidBridge.speak(u.text);},
+cancel:function(){},getVoices:function(){return[];},addEventListener:function(){}};
+window.SpeechSynthesisUtterance=function(t){this.text=t;};
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "voicebridge-rest-api",
+  "version": "2.0.0",
+  "private": true,
+  "description": "VOICEBRIDGE REST API Server connected to MySQL 8.0 (Workbench)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "mysql2": "^3.11.4"
+  }
+}

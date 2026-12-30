@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Allow cleartext HTTP so users can connect to local/LAN REST servers (e.g. 10.0.2.2:8080 or 192.168.x.x:8080)
+         while preserving standard HTTPS certificate validation for remote servers. -->
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
